@@ -37,24 +37,34 @@ const products = [
   ['Choy (ko\'k/qora)', 'ichimliklar', 6000, 0, '🍵', '#bbf7d0', '#15803d', 'Choynakda damlangan issiq choy.', "Choy bargi, suv", 95],
 ];
 
-function svg(emoji, c1, c2) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
-<defs>
-  <radialGradient id="g" cx="35%" cy="30%" r="85%"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient>
-  <radialGradient id="s" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-</defs>
-<rect width="600" height="450" fill="url(#g)"/>
-<g fill="#fff" opacity=".10"><circle cx="70" cy="80" r="40"/><circle cx="540" cy="90" r="24"/><circle cx="520" cy="380" r="60"/><circle cx="90" cy="390" r="18"/></g>
-<ellipse cx="300" cy="370" rx="170" ry="26" fill="url(#s)"/>
-<text x="300" y="250" font-size="230" text-anchor="middle" dominant-baseline="middle" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif">${emoji}</text>
-</svg>`;
+// Haqiqiy mahsulot fotosuratlari (Unsplash litsenziyasi — bepul foydalanish mumkin): backend/seed-images/
+const SEED_IMG_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'seed-images');
+const seedFiles = () => fs.readdirSync(SEED_IMG_DIR).filter((f) => /^\d{2}-.*\.jpg$/.test(f)).sort();
+const productImage = (i) => `/uploads/seed-${seedFiles()[i]}`;
+const HERO = { pitsa: '/uploads/seed-hero-pizza.jpg', yetkazish: '/uploads/seed-hero-burger.jpg', shirin: '/uploads/seed-hero-desert.jpg' };
+const CATEGORY_IMG = { fastfud: 0, shirinliklar: 9, ichimliklar: 17 }; // mahsulot rasmi indeksi
+
+/** Seed rasmlarini uploads'ga nusxalash (vaqtinchalik diskli hostinglarda har ishga tushganda tiklanadi) */
+export function writeSeedImages() {
+  for (const f of fs.readdirSync(SEED_IMG_DIR).filter((x) => x.endsWith('.jpg'))) {
+    const dst = path.join(UPLOAD_DIR, `seed-${f}`);
+    if (!fs.existsSync(dst)) fs.copyFileSync(path.join(SEED_IMG_DIR, f), dst);
+  }
 }
 
-/** Demo rasmlarini diskka yozish (vaqtinchalik diskli hostinglarda har ishga tushganda tiklanadi) */
-export function writeSeedImages() {
-  products.forEach(([, , , , emoji, c1, c2], i) => {
-    fs.writeFileSync(path.join(UPLOAD_DIR, `seed-${i + 1}.svg`), svg(emoji, c1, c2));
-  });
+/** Eski o'rnatishlar: emoji SVG rasmlarini haqiqiy fotolarga almashtirish */
+export async function upgradeSeedImages(db = pool) {
+  const files = seedFiles();
+  await db.query(
+    `UPDATE products SET image = '/uploads/seed-' || (($2::text[])[substring(image from '/uploads/seed-(\\d+)\\.svg')::int])
+     WHERE image ~ '^/uploads/seed-\\d+\\.svg$' AND substring(image from '/uploads/seed-(\\d+)\\.svg')::int <= $1`,
+    [files.length, files]);
+  for (const [slug, idx] of Object.entries(CATEGORY_IMG)) {
+    await db.query(`UPDATE categories SET image=$1 WHERE slug=$2 AND image=''`, [productImage(idx), slug]);
+  }
+  await db.query(`UPDATE promotions SET image=$1 WHERE image='' AND emoji='🍕'`, [HERO.pitsa]);
+  await db.query(`UPDATE promotions SET image=$1 WHERE image='' AND emoji='🛵'`, [HERO.yetkazish]);
+  await db.query(`UPDATE promotions SET image=$1 WHERE image='' AND emoji='🍰'`, [HERO.shirin]);
 }
 
 export async function seed({ reset = false } = {}) {
@@ -74,24 +84,24 @@ export async function seed({ reset = false } = {}) {
     }
     const catIds = {};
     for (const c of categories) {
-      const { rows } = await client.query('INSERT INTO categories (name, slug, icon, sort) VALUES ($1,$2,$3,$4) RETURNING id', [c.name, c.slug, c.icon, c.sort]);
+      const { rows } = await client.query('INSERT INTO categories (name, slug, icon, sort, image) VALUES ($1,$2,$3,$4,$5) RETURNING id',
+        [c.name, c.slug, c.icon, c.sort, productImage(CATEGORY_IMG[c.slug])]);
       catIds[c.slug] = rows[0].id;
     }
+    writeSeedImages();
     let i = 0;
-    for (const [name, cat, price, discount, emoji, c1, c2, desc, ingr, sold] of products) {
+    for (const [name, cat, price, discount, , , , desc, ingr, sold] of products) {
       i += 1;
-      const file = `seed-${i}.svg`;
-      fs.writeFileSync(path.join(UPLOAD_DIR, file), svg(emoji, c1, c2));  // eslint-disable-line
       await client.query(
         `INSERT INTO products (name, description, ingredients, price, discount, image, category_id, sold_count, created_at)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8, NOW() - ($9 || ' hours')::interval)`,
-        [name, desc, ingr, price, discount, `/uploads/${file}`, catIds[cat], sold, String(i * 7)]);
+        [name, desc, ingr, price, discount, productImage(i - 1), catIds[cat], sold, String(i * 7)]);
     }
-    await client.query(`INSERT INTO promotions (title, subtitle, color, emoji, category_id) VALUES
-      ('Pitsalarga -15%', 'Har kuni 11:00 dan 16:00 gacha barcha pitsalarga chegirma', '#dc2626', '🍕', $1),
-      ('100 000 so''mdan bepul yetkazish', 'Buyurtmangiz 100 000 so''mdan oshsa — yetkazish tekin', '#f97316', '🛵', NULL),
-      ('Shirin juma', 'Shirinliklar bo''limida yangi ta''mlar', '#db2777', '🍰', $2)`,
-      [catIds.fastfud, catIds.shirinliklar]);
+    await client.query(`INSERT INTO promotions (title, subtitle, color, emoji, category_id, image) VALUES
+      ('Pitsalarga -15%', 'Har kuni 11:00 dan 16:00 gacha barcha pitsalarga chegirma', '#dc2626', '🍕', $1, $3),
+      ('100 000 so''mdan bepul yetkazish', 'Buyurtmangiz 100 000 so''mdan oshsa — yetkazish tekin', '#f97316', '🛵', NULL, $4),
+      ('Shirin juma', 'Shirinliklar bo''limida yangi ta''mlar', '#db2777', '🍰', $2, $5)`,
+      [catIds.fastfud, catIds.shirinliklar, HERO.pitsa, HERO.yetkazish, HERO.shirin]);
 
     const hash = (p) => bcrypt.hashSync(p, 12);
     await client.query(

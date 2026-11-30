@@ -27,20 +27,27 @@ export default function Home() {
       {/* Aksiyalar slayderi */}
       <section className="relative overflow-hidden rounded-3xl">
         {promos.length === 0 ? (
-          <div className="h-48 animate-pulse rounded-3xl bg-brand-100 sm:h-72" />
+          <div className="h-56 animate-pulse rounded-3xl bg-brand-100 sm:h-[22rem]" />
         ) : (
           <div className="flex transition-transform duration-500" style={{ transform: `translateX(-${slide * 100}%)` }}>
             {promos.map((p) => (
               <Link key={p.id} to={p.category_slug ? `/catalog?category=${p.category_slug}` : '/catalog'}
-                className="relative flex h-48 w-full shrink-0 items-center overflow-hidden px-6 sm:h-72 sm:px-14"
-                style={{ background: `linear-gradient(120deg, ${p.color}, ${p.color}cc 55%, #111827)` }}>
+                className="relative flex h-56 w-full shrink-0 items-end overflow-hidden px-6 pb-10 sm:h-[22rem] sm:items-center sm:px-14 sm:pb-0"
+                style={{ background: p.image ? '#111827' : `linear-gradient(120deg, ${p.color}, ${p.color}cc 55%, #111827)` }}>
+                {p.image && (
+                  <>
+                    <img src={p.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                    <div className="absolute inset-0" style={{ background: `linear-gradient(90deg, ${p.color}f2 0%, ${p.color}b3 35%, rgba(17,24,39,.15) 75%)` }} />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent sm:hidden" />
+                  </>
+                )}
                 <div className="relative z-10 max-w-lg text-white">
-                  <span className="mb-3 inline-block rounded-full bg-white/20 px-3 py-1 text-xs font-semibold uppercase tracking-wide backdrop-blur">Aksiya</span>
-                  <h2 className="text-2xl font-extrabold leading-tight sm:text-5xl">{p.title}</h2>
+                  <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold uppercase tracking-wide backdrop-blur">{p.emoji} Aksiya</span>
+                  <h2 className="text-3xl font-extrabold leading-tight drop-shadow sm:text-5xl">{p.title}</h2>
                   <p className="mt-2 text-sm text-white/90 sm:text-lg">{p.subtitle}</p>
-                  <span className="mt-4 hidden rounded-xl bg-white px-5 py-2.5 font-semibold text-gray-900 sm:inline-block">Buyurtma berish →</span>
+                  <span className="mt-5 hidden rounded-xl bg-white px-5 py-3 font-semibold text-gray-900 shadow-lg transition hover:scale-105 sm:inline-block">Buyurtma berish →</span>
                 </div>
-                <div className="absolute -right-4 bottom-0 select-none text-[9rem] leading-none drop-shadow-2xl sm:right-10 sm:text-[14rem]">{p.emoji}</div>
+                {!p.image && <div className="absolute -right-4 bottom-0 select-none text-[9rem] leading-none drop-shadow-2xl sm:right-10 sm:text-[14rem]">{p.emoji}</div>}
               </Link>
             ))}
           </div>
@@ -59,12 +66,15 @@ export default function Home() {
         <h2 className="mb-4 text-xl font-extrabold sm:text-2xl">Kategoriyalar</h2>
         <div className="grid grid-cols-3 gap-3 sm:gap-5">
           {cats.map((c) => (
-            <Link key={c.id} to={`/catalog?category=${c.slug}`} className="card group flex flex-col items-center gap-2 p-4 text-center transition hover:-translate-y-0.5 hover:shadow-lg sm:flex-row sm:p-6 sm:text-left">
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-3xl transition group-hover:scale-110 sm:h-16 sm:w-16 sm:text-4xl">{c.icon}</span>
-              <span>
-                <span className="block font-bold sm:text-lg">{c.name}</span>
-                <span className="text-xs text-gray-500 sm:text-sm">{c.product_count} ta mahsulot</span>
-              </span>
+            <Link key={c.id} to={`/catalog?category=${c.slug}`} className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-brand-100 shadow-card transition hover:-translate-y-0.5 hover:shadow-xl sm:aspect-[16/9]">
+              {c.image
+                ? <img src={c.image} alt={c.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-110" />
+                : <span className="absolute inset-0 flex items-center justify-center text-6xl">{c.icon}</span>}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-2.5 text-white sm:p-5">
+                <div className="text-sm font-extrabold leading-tight sm:text-2xl"><span className="hidden sm:inline">{c.icon} </span>{c.name}</div>
+                <div className="text-[11px] text-white/80 sm:text-sm">{c.product_count} ta mahsulot<span className="hidden sm:inline"> →</span></div>
+              </div>
             </Link>
           ))}
         </div>

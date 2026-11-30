@@ -36,13 +36,15 @@ r.post('/admin/upload', upload.single('image'), (req, res) => {
 });
 
 // ---------- Mahsulotlar ----------
+const imageField = z.string().trim().max(300).regex(/^(\/uploads\/[\w.-]+|https:\/\/[^\s"'<>]+)?$/, 'Rasm manzili noto\'g\'ri').default('');
+
 const productSchema = z.object({
   name: z.string().trim().min(2).max(150).transform(clean),
   description: z.string().trim().max(2000).default('').transform(clean),
   ingredients: z.string().trim().max(1000).default('').transform(clean),
   price: z.coerce.number().int().min(0).max(100_000_000),
   discount: z.coerce.number().int().min(0).max(90).default(0),
-  image: z.string().trim().max(300).regex(/^(\/uploads\/[\w.-]+|https:\/\/[^\s"'<>]+)?$/, 'Rasm manzili noto\'g\'ri').default(''),
+  image: imageField,
   category_id: z.coerce.number().int().positive().nullable(),
   available: z.boolean().default(true),
 });
@@ -84,16 +86,17 @@ const catSchema = z.object({
   slug: z.string().trim().toLowerCase().regex(/^[a-z0-9-]{2,100}$/, 'Slug: lotin harflari, raqam va "-"'),
   icon: z.string().trim().max(10).default('🍽️'),
   sort: z.coerce.number().int().default(0),
+  image: imageField,
 });
 r.post('/admin/categories', validate(catSchema), async (req, res) => {
   const b = req.body;
-  const { rows } = await query('INSERT INTO categories (name, slug, icon, sort) VALUES ($1,$2,$3,$4) RETURNING *', [b.name, b.slug, b.icon, b.sort]);
+  const { rows } = await query('INSERT INTO categories (name, slug, icon, sort, image) VALUES ($1,$2,$3,$4,$5) RETURNING *', [b.name, b.slug, b.icon, b.sort, b.image]);
   res.status(201).json(rows[0]);
 });
 r.put('/admin/categories/:id', validate(catSchema), async (req, res) => {
   const b = req.body;
-  const { rows } = await query('UPDATE categories SET name=$1, slug=$2, icon=$3, sort=$4 WHERE id=$5 RETURNING *',
-    [b.name, b.slug, b.icon, b.sort, Number(req.params.id) || 0]);
+  const { rows } = await query('UPDATE categories SET name=$1, slug=$2, icon=$3, sort=$4, image=$5 WHERE id=$6 RETURNING *',
+    [b.name, b.slug, b.icon, b.sort, b.image, Number(req.params.id) || 0]);
   if (!rows[0]) throw notFound();
   res.json(rows[0]);
 });
@@ -111,20 +114,21 @@ const promoSchema = z.object({
   emoji: z.string().trim().max(10).default('🔥'),
   category_id: z.coerce.number().int().positive().nullable().default(null),
   active: z.boolean().default(true),
+  image: imageField,
 });
 r.get('/admin/promotions', async (_req, res) => res.json((await query('SELECT * FROM promotions ORDER BY id DESC')).rows));
 r.post('/admin/promotions', validate(promoSchema), async (req, res) => {
   const b = req.body;
   const { rows } = await query(
-    'INSERT INTO promotions (title, subtitle, color, emoji, category_id, active) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *',
-    [b.title, b.subtitle, b.color, b.emoji, b.category_id, b.active]);
+    'INSERT INTO promotions (title, subtitle, color, emoji, category_id, active, image) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *',
+    [b.title, b.subtitle, b.color, b.emoji, b.category_id, b.active, b.image]);
   res.status(201).json(rows[0]);
 });
 r.put('/admin/promotions/:id', validate(promoSchema), async (req, res) => {
   const b = req.body;
   const { rows } = await query(
-    'UPDATE promotions SET title=$1, subtitle=$2, color=$3, emoji=$4, category_id=$5, active=$6 WHERE id=$7 RETURNING *',
-    [b.title, b.subtitle, b.color, b.emoji, b.category_id, b.active, Number(req.params.id) || 0]);
+    'UPDATE promotions SET title=$1, subtitle=$2, color=$3, emoji=$4, category_id=$5, active=$6, image=$7 WHERE id=$8 RETURNING *',
+    [b.title, b.subtitle, b.color, b.emoji, b.category_id, b.active, b.image, Number(req.params.id) || 0]);
   if (!rows[0]) throw notFound();
   res.json(rows[0]);
 });

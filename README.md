@@ -206,6 +206,10 @@ Hozir `services/payment.js` dagi `sandboxCharge` provayderni simulyatsiya qiladi
 
 ---
 
+## Rasmlar
+
+Mahsulot, kategoriya va banner fotosuratlari [Unsplash](https://unsplash.com) dan olingan ([Unsplash litsenziyasi](https://unsplash.com/license) — tijoriy maqsadda ham bepul, ruxsat so'rash shart emas). Ular `backend/seed-images/` da saqlanadi va seed paytida `uploads/` ga nusxalanadi; admin panelidan istalgan rasmni o'zingiznikiga almashtirishingiz mumkin. `demo/index.html` rasmlarni Unsplash CDN'dan oladi (internet bo'lmasa — emoji rasmlar).
+
 ## Loyiha tuzilishi
 
 ```

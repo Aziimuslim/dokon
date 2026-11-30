@@ -50,7 +50,8 @@ h1{font-size:28px;font-weight:800;line-height:1.2}h2{font-size:22px;font-weight:
 .pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 @media(min-width:720px){.pgrid{grid-template-columns:repeat(3,1fr);gap:20px}}
 @media(min-width:1024px){.pgrid{grid-template-columns:repeat(4,1fr)}}
-.pc{display:flex;flex-direction:column;overflow:hidden;transition:.2s}.pc:hover{transform:translateY(-2px);box-shadow:0 10px 24px -6px rgb(0 0 0/.15)}
+.pc{display:flex;flex-direction:column;overflow:hidden;transition:.25s}.pc:hover{transform:translateY(-4px);box-shadow:0 16px 32px -10px rgb(0 0 0/.22)}
+.hit{position:absolute;right:12px;top:12px;background:rgb(255 255 255/.92);font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;box-shadow:0 2px 6px rgb(0 0 0/.12)}
 .pc .ph{position:relative;aspect-ratio:4/3;background:var(--soft);overflow:hidden}.pc .ph img{width:100%;height:100%;object-fit:cover;transition:.3s}.pc:hover .ph img{transform:scale(1.05)}
 .disc{position:absolute;left:12px;top:12px;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px}
 .pc .pb{padding:12px 14px 14px;display:flex;flex-direction:column;flex:1}
@@ -58,16 +59,27 @@ h1{font-size:28px;font-weight:800;line-height:1.2}h2{font-size:22px;font-weight:
 .price{font-size:18px;font-weight:800}.old{font-size:13px;color:#9ca3af;text-decoration:line-through}
 .qty{display:inline-flex;align-items:center;background:var(--soft);border-radius:12px;padding:4px}
 .qty button{width:34px;height:34px;border-radius:9px;font-size:18px;font-weight:700}.qty button:hover{background:#fff}.qty span{min-width:32px;text-align:center;font-weight:700}
-.hero{position:relative;overflow:hidden;border-radius:24px;height:210px}
-@media(min-width:720px){.hero{height:290px}}
+.hero{position:relative;overflow:hidden;border-radius:24px;height:230px;box-shadow:0 20px 40px -20px rgb(0 0 0/.35)}
+@media(min-width:720px){.hero{height:350px}}
 .slides{display:flex;height:100%;transition:transform .5s}
-.slide{flex:0 0 100%;position:relative;display:flex;align-items:center;padding:0 24px;color:#fff;overflow:hidden}
+.slide{flex:0 0 100%;position:relative;display:flex;align-items:flex-end;padding:0 24px 40px;color:#fff;overflow:hidden}@media(min-width:720px){.slide{align-items:center;padding-bottom:0}}
 @media(min-width:720px){.slide{padding:0 56px}}
-.slide .tx{position:relative;z-index:2;max-width:520px}.slide h2{font-size:26px;line-height:1.15}@media(min-width:720px){.slide h2{font-size:44px}}
+.slide .tx{position:relative;z-index:2;max-width:540px}.slide h2{font-size:28px;line-height:1.12;text-shadow:0 2px 12px rgb(0 0 0/.25)}@media(min-width:720px){.slide h2{font-size:44px}}
 .slide .em{position:absolute;right:-10px;bottom:-14px;font-size:140px;line-height:1;filter:drop-shadow(0 20px 30px rgb(0 0 0/.3))}@media(min-width:720px){.slide .em{right:40px;font-size:220px}}
 .tag{display:inline-block;background:rgb(255 255 255/.22);padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px}
 .dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px}.dots button{width:8px;height:8px;border-radius:99px;background:rgb(255 255 255/.5);transition:.2s}.dots button.on{width:24px;background:#fff}
-.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(min-width:720px){.cats{gap:20px}}
+.catp{position:relative;display:block;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:var(--brand100);box-shadow:var(--shadow);transition:.25s}@media(min-width:720px){.catp{aspect-ratio:16/9}}
+.catp:hover{transform:translateY(-3px);box-shadow:0 14px 30px -8px rgb(0 0 0/.3)}
+.catp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}.catp:hover img{transform:scale(1.08)}
+.catp .ci{position:absolute;inset:0;display:grid;place-items:center;font-size:56px}
+.catp .cg{position:absolute;inset:0;background:linear-gradient(to top,rgb(0 0 0/.78),rgb(0 0 0/.15) 55%,transparent)}
+.catp .ct{position:absolute;left:0;right:0;bottom:0;padding:10px;color:#fff}@media(min-width:720px){.catp .ct{padding:20px}}
+.catp .cn{font-weight:800;font-size:14px;line-height:1.2}@media(min-width:720px){.catp .cn{font-size:24px}}
+.cn .ic{display:none}@media(min-width:720px){.cn .ic{display:inline}}
+.catp .cc{font-size:11px;opacity:.85}@media(min-width:720px){.catp .cc{font-size:14px}}
+.hbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.hov{position:absolute;inset:0}
+.hcta{display:inline-block;width:fit-content;margin-top:18px;background:#fff;color:#111827;font-weight:700;padding:12px 20px;border-radius:12px;box-shadow:0 8px 20px rgb(0 0 0/.2);transition:.2s}.slide:hover .hcta{transform:scale(1.05)}
 .cat{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px;text-align:center}
 @media(min-width:720px){.cat{flex-direction:row;text-align:left;padding:22px}}
 .cat i{display:grid;place-items:center;width:58px;height:58px;border-radius:16px;background:var(--brand50);font-size:32px;font-style:normal}
@@ -155,7 +167,8 @@ let db;
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* xotira yopiq */ } }
 async function load() {
   try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { db = null; }
-  if (db && db.v === 1) return;
+  if (db && db.v === 1) { db.v = 2; db.products.forEach((p) => { if (p.id > 21) p.custom = true; }); save(); }
+  if (db && db.v === 2) return;
   const cats = [{ id: 1, name: 'Fastfud', slug: 'fastfud', icon: '🍔' }, { id: 2, name: 'Shirinliklar', slug: 'shirinliklar', icon: '🍰' }, { id: 3, name: 'Ichimliklar', slug: 'ichimliklar', icon: '🥤' }];
   const P = [
     ['Klassik burger', 1, 32000, 0, '🍔', '#fb923c', '#dc2626', "Mol go'shtidan suvli kotlet, yangi sabzavotlar va maxsus sous bilan.", "Bulochka, mol go'shti kotleti, pomidor, salat bargi, bodring, piyoz, sous", 120],
@@ -181,7 +194,7 @@ async function load() {
     ["Choy (ko'k/qora)", 3, 6000, 0, '🍵', '#bbf7d0', '#15803d', 'Choynakda damlangan issiq choy.', 'Choy bargi, suv', 95],
   ];
   db = {
-    v: 1, seq: 100, session: null, carts: {},
+    v: 2, seq: 100, session: null, carts: {},
     categories: cats,
     products: P.map((p, i) => ({ id: i + 1, name: p[0], category_id: p[1], price: p[2], discount: p[3], emoji: p[4], c1: p[5], c2: p[6], description: p[7], ingredients: p[8], sold: p[9], available: true, image: '' })),
     promotions: [
@@ -198,7 +211,14 @@ async function load() {
   };
   save();
 }
-const pimg = (p) => p.image || img(p.emoji, p.c1, p.c2);
+const PHOTOS = ['1568901346375-23c9450c58cd','1550547660-d9450f859349','1529006557810-274b9b2fc783','1626700051175-6818013e1d4f','1628840042765-356cda07504e','1574071318508-1cdbab80d002','1612392062631-94dd858cba88','1573080496219-bb080dd4f877','1562967914-608f82629710','1578985545062-69928b1d9587','1571115177098-24ec42ed204d','1533134242443-d4fd215305ad','1606313564200-e75d5e30476c','1551024601-bec78aea704b','1606312619070-d48b4c652a52','1497034825429-c343d7c6a68f','1622483767028-3f66f32aef97','1600271886742-f049cd451bba','1461023058943-07fcbe16d735','1621263764928-df1444c5e859','1564890369478-c89ca6d9cde9'];
+const unsplash = (id, w = 600, h = 450) => `https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&fit=crop&q=72&auto=format`;
+const pimg = (p) => p.image || (PHOTOS[p.id - 1] && p.id <= 21 && !p.custom ? unsplash(PHOTOS[p.id - 1]) : img(p.emoji, p.c1, p.c2));
+const pfb = (p) => img(p.emoji, p.c1, p.c2);
+const CAT_PHOTO = { fastfud: PHOTOS[0], shirinliklar: PHOTOS[9], ichimliklar: PHOTOS[17] };
+const HERO_PHOTO = { fastfud: PHOTOS[4], '': PHOTOS[0], shirinliklar: PHOTOS[9] };
+// Rasm yuklanmasa (internet yo'q) — emoji rasmga qaytish
+document.addEventListener('error', (e) => { const t = e.target; if (t.tagName === 'IMG' && t.dataset.fb && t.src !== t.dataset.fb) t.src = t.dataset.fb; else if (t.tagName === 'IMG' && t.dataset.hide) t.style.display = 'none'; }, true);
 const me = () => db.users.find((u) => u.id === db.session) || null;
 const cartKey = () => (me() ? 'u' + me().id : 'guest');
 const cartItems = () => (db.carts[cartKey()] || []).map((c) => ({ ...c, p: db.products.find((p) => p.id === c.id) })).filter((c) => c.p && !c.p.deleted);
@@ -269,10 +289,10 @@ function shell(content) {
 function resetDemo() { if (confirm("Barcha demo ma'lumotlar (buyurtmalar, hisoblar) o'chirilib, boshlang'ich holatga qaytadi. Davom etasizmi?")) { localStorage.removeItem(KEY); location.hash = '/'; location.reload(); } }
 function card(p) {
   const q = qtyOf(p.id);
-  return `<div class="card pc"><a href="#/product/${p.id}" class="ph"><img src="${pimg(p)}" alt="${esc(p.name)}" loading="lazy">${p.discount ? `<span class="disc">−${p.discount}%</span>` : ''}${!p.available ? '<span style="position:absolute;inset:0;display:grid;place-items:center;background:rgb(255 255 255/.7);font-weight:700">Mavjud emas</span>' : ''}</a>
+  return `<div class="card pc"><a href="#/product/${p.id}" class="ph"><img src="${pimg(p)}" data-fb="${pfb(p)}" alt="${esc(p.name)}" loading="lazy">${p.discount ? `<span class="disc">−${p.discount}%</span>` : ''}${p.sold >= 100 ? '<span class="hit">🔥 Xit</span>' : ''}${!p.available ? '<span style="position:absolute;inset:0;display:grid;place-items:center;background:rgb(255 255 255/.7);font-weight:700">Mavjud emas</span>' : ''}</a>
   <div class="pb"><a href="#/product/${p.id}" class="nm">${esc(p.name)}</a><div class="ds hide-s">${esc(p.description)}</div>
   <div style="margin-top:auto;padding-top:12px"><div class="row" style="gap:8px;margin-bottom:8px"><span class="price">${fmt(finalPrice(p))}</span>${p.discount ? `<span class="old">${fmt(p.price)}</span>` : ''}</div>
-  ${q ? `<div style="text-align:center">${qtyCtl(p.id, q)}</div>` : `<button class="btn bp w100" style="padding:8px" ${p.available ? '' : 'disabled'} onclick="addToCart(${p.id})">Savatga</button>`}</div></div></div>`;
+  ${q ? `<div style="text-align:center">${qtyCtl(p.id, q)}</div>` : `<button class="btn bp w100" style="padding:8px" ${p.available ? '' : 'disabled'} onclick="addToCart(${p.id})"><b style="font-size:18px;line-height:1">+</b> Savatga</button>`}</div></div></div>`;
 }
 const qtyCtl = (id, q) => `<span class="qty"><button onclick="setQty(${id},${q - 1})">−</button><span>${q}</span><button onclick="setQty(${id},${q + 1})">+</button></span>`;
 const grid = (list) => `<div class="pgrid">${list.map(card).join('')}</div>`;
@@ -289,10 +309,10 @@ pages['/'] = () => {
   clearInterval(slideTimer);
   slideTimer = setInterval(() => { if (route() !== '/') return clearInterval(slideTimer); slide = (slide + 1) % pr.length; const s = $('.slides'); if (s) { s.style.transform = `translateX(-${slide * 100}%)`; document.querySelectorAll('.dots button').forEach((b, i) => b.classList.toggle('on', i === slide)); } }, 5000);
   return `
-  <section class="hero"><div class="slides" style="transform:translateX(-${slide * 100}%)">${pr.map((p) => `<a href="#/catalog${p.cat ? '?category=' + p.cat : ''}" class="slide" style="background:linear-gradient(120deg,${p.color},${p.color}cc 55%,#111827)"><div class="tx"><span class="tag">Aksiya</span><h2>${esc(p.title)}</h2><p style="opacity:.9;margin-top:6px">${esc(p.subtitle)}</p></div><div class="em">${p.emoji}</div></a>`).join('')}</div>
+  <section class="hero"><div class="slides" style="transform:translateX(-${slide * 100}%)">${pr.map((p) => `<a href="#/catalog${p.cat ? '?category=' + p.cat : ''}" class="slide" style="background:linear-gradient(120deg,${p.color},${p.color}cc 55%,#111827)"><img class="hbg" src="${unsplash(HERO_PHOTO[p.cat] || PHOTOS[0], 1600, 700)}" data-hide="1" alt=""><div class="hov" style="background:linear-gradient(90deg,${p.color}f2 0%,${p.color}b3 38%,rgb(17 24 39/.1) 78%)"></div><div class="tx"><span class="tag">${p.emoji} Aksiya</span><h2>${esc(p.title)}</h2><p style="opacity:.92;margin-top:6px">${esc(p.subtitle)}</p><span class="hcta hide-s">Buyurtma berish →</span></div></a>`).join('')}</div>
   <div class="dots">${pr.map((_, i) => `<button class="${i === slide ? 'on' : ''}" onclick="slide=${i};render()"></button>`).join('')}</div></section>
   <h2 class="mt3 mb2">Kategoriyalar</h2>
-  <div class="cats">${db.categories.map((c) => `<a href="#/catalog?category=${c.slug}" class="card cat"><i>${c.icon}</i><div><div class="b">${esc(c.name)}</div><div class="xs muted">${live().filter((p) => p.category_id === c.id).length} ta mahsulot</div></div></a>`).join('')}</div>
+  <div class="cats">${db.categories.map((c) => `<a href="#/catalog?category=${c.slug}" class="catp"><span class="ci">${c.icon}</span>${CAT_PHOTO[c.slug] ? `<img src="${unsplash(CAT_PHOTO[c.slug], 700, 500)}" data-hide="1" alt="${esc(c.name)}" loading="lazy">` : ''}<div class="cg"></div><div class="ct"><div class="cn"><span class="ic">${c.icon} </span>${esc(c.name)}</div><div class="cc">${live().filter((p) => p.category_id === c.id).length} ta mahsulot</div></div></a>`).join('')}</div>
   ${deals.length ? `<div class="row between mt4 mb2"><h2>🔥 Chegirmalar</h2><a href="#/catalog?discounted=1" class="sm b" style="color:var(--brand2)">Barchasi →</a></div>${grid(deals)}` : ''}
   <div class="row between mt4 mb2"><h2>⭐ Mashhur mahsulotlar</h2><a href="#/catalog" class="sm b" style="color:var(--brand2)">Katalog →</a></div>${grid(pop)}
   <div class="grid mt4" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">${[['🛵', 'Tez yetkazish', "O'rtacha 35 daqiqada"], ['💳', "Qulay to'lov", 'Payme, Click, karta yoki naqd'], ['🔒', 'Xavfsiz', "Ma'lumotlaringiz himoyalangan"]].map(([i, t, d]) => `<div class="card row" style="padding:20px"><span style="font-size:36px">${i}</span><div><div class="b">${t}</div><div class="sm muted">${d}</div></div></div>`).join('')}</div>`;
@@ -324,7 +344,7 @@ pages['/product'] = (id) => {
   const q = window._pq.q;
   return `<p class="sm muted mb2"><a href="#/">Bosh sahifa</a> / <a href="#/catalog?category=${c.slug}">${esc(c.name)}</a> / ${esc(p.name)}</p>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:32px">
-    <div style="position:relative;border-radius:24px;overflow:hidden"><img src="${pimg(p)}" alt="${esc(p.name)}" style="width:100%;aspect-ratio:4/3;object-fit:cover">${p.discount ? `<span class="disc" style="font-size:15px">−${p.discount}%</span>` : ''}</div>
+    <div style="position:relative;border-radius:24px;overflow:hidden"><img src="${pimg(p)}" data-fb="${pfb(p)}" alt="${esc(p.name)}" style="width:100%;aspect-ratio:4/3;object-fit:cover">${p.discount ? `<span class="disc" style="font-size:15px">−${p.discount}%</span>` : ''}</div>
     <div><span class="chip" style="background:var(--brand50);border:0;color:#c2410c;padding:4px 12px">${esc(c.name)}</span><h1 class="mt1" style="font-size:34px">${esc(p.name)}</h1><p class="muted mt1">${esc(p.description)}</p>
       ${p.ingredients ? `<div class="b mt2">Tarkibi</div><div class="row wrapf mt1" style="gap:6px">${p.ingredients.split(',').map((x) => `<span class="sm" style="background:var(--soft);padding:4px 10px;border-radius:8px">${esc(x.trim())}</span>`).join('')}</div>` : ''}
       <div class="row mt3"><span class="xb" style="font-size:30px">${fmt(finalPrice(p))}</span>${p.discount ? `<span class="old" style="font-size:17px">${fmt(p.price)}</span>` : ''}</div>
@@ -337,7 +357,7 @@ pages['/product'] = (id) => {
 pages['/cart'] = () => {
   const items = cartItems(); const t = totals();
   if (!items.length) return empty('🛒', "Savat bo'sh", 'Katalogdan mazali taomlarni tanlang.', '<a class="btn bp" href="#/catalog">Katalogga o\'tish</a>');
-  return `<h1 class="mb3">Savat</h1><div class="two"><div class="card">${items.map((c) => `<div class="li" style="${c.p.available ? '' : 'opacity:.5'}"><a href="#/product/${c.p.id}"><img src="${pimg(c.p)}" alt=""></a><div style="flex:1;display:flex;flex-direction:column;min-width:0">
+  return `<h1 class="mb3">Savat</h1><div class="two"><div class="card">${items.map((c) => `<div class="li" style="${c.p.available ? '' : 'opacity:.5'}"><a href="#/product/${c.p.id}"><img src="${pimg(c.p)}" data-fb="${pfb(c.p)}" alt=""></a><div style="flex:1;display:flex;flex-direction:column;min-width:0">
     <div class="row between" style="align-items:flex-start"><a href="#/product/${c.p.id}" class="b">${esc(c.p.name)}</a><button class="muted" onclick="setQty(${c.p.id},0)">✕</button></div>
     <div class="sm muted">${fmt(finalPrice(c.p))}</div>${c.p.available ? '' : '<div class="sm" style="color:#dc2626">Hozircha mavjud emas</div>'}
     <div class="row between" style="margin-top:auto;padding-top:8px">${qtyCtl(c.p.id, c.q)}<b>${fmt(finalPrice(c.p) * c.q)}</b></div></div></div>`).join('')}</div>
@@ -556,7 +576,7 @@ window.assign = (id, cid) => { const o = db.orders.find((x) => x.id === id); o.c
 function adminProducts() {
   return `<div class="row between wrapf mb2"><h1>Mahsulotlar <span class="sm muted" style="font-weight:400">(${live().length})</span></h1><button class="btn bp" onclick="editProduct(0)">+ Mahsulot qo'shish</button></div>
   <div class="card tbl"><table><thead><tr><th>Mahsulot</th><th>Kategoriya</th><th>Narx</th><th>Sotilgan</th><th>Mavjud</th><th></th></tr></thead><tbody>
-  ${live().map((p) => `<tr><td><div class="row" style="gap:10px"><img src="${pimg(p)}" alt="" style="width:44px;height:44px;border-radius:8px;object-fit:cover"><b style="font-weight:500">${esc(p.name)}</b></div></td><td class="muted">${esc((db.categories.find((c) => c.id === p.category_id) || {}).name || '—')}</td>
+  ${live().map((p) => `<tr><td><div class="row" style="gap:10px"><img src="${pimg(p)}" data-fb="${pfb(p)}" alt="" style="width:44px;height:44px;border-radius:8px;object-fit:cover"><b style="font-weight:500">${esc(p.name)}</b></div></td><td class="muted">${esc((db.categories.find((c) => c.id === p.category_id) || {}).name || '—')}</td>
   <td><b>${fmt(finalPrice(p))}</b>${p.discount ? ` <span class="xs" style="color:#dc2626">−${p.discount}%</span>` : ''}</td><td class="muted">${p.sold}</td><td><button class="sw ${p.available ? 'on' : ''}" onclick="const p=db.products.find(x=>x.id===${p.id});p.available=!p.available;save();render()"></button></td>
   <td style="white-space:nowrap"><button class="btn bg" style="padding:4px 8px" onclick="editProduct(${p.id})">✏️</button><button class="btn bg" style="padding:4px 8px" onclick="if(confirm('O\\'chirilsinmi?')){db.products.find(x=>x.id===${p.id}).deleted=true;save();toast('O\\'chirildi');render()}">🗑️</button></td></tr>`).join('')}</tbody></table></div>`;
 }
@@ -576,7 +596,7 @@ window.editProduct = (id) => {
 window.saveProduct = (id, f) => {
   const done = (image) => {
     let p = db.products.find((x) => x.id === id);
-    if (!p) { p = { id: ++db.seq, sold: 0, c1: '#fdba74', c2: '#ea580c' }; db.products.push(p); }
+    if (!p) { p = { id: ++db.seq, sold: 0, c1: '#fdba74', c2: '#ea580c', custom: true }; db.products.push(p); }
     Object.assign(p, { name: f.name.value.trim(), price: +f.price.value, discount: Math.min(90, Math.max(0, +f.discount.value || 0)), category_id: +f.cat.value, emoji: f.emoji.value || '🍽️', description: f.description.value.trim(), ingredients: f.ingredients.value.trim(), available: f.available.checked });
     if (image) p.image = image;
     save(); modal = ''; toast('Saqlandi'); render();

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import { Modal } from '../../components/ui';
+import ImageInput from '../../components/ImageInput';
 import { useToast } from '../../context/ToastContext';
 
 export default function AdminCategories() {
@@ -12,7 +13,7 @@ export default function AdminCategories() {
 
   async function save(e) {
     e.preventDefault();
-    const body = { name: edit.name, slug: edit.slug, icon: edit.icon || '🍽️', sort: Number(edit.sort) || 0 };
+    const body = { name: edit.name, slug: edit.slug, icon: edit.icon || '🍽️', sort: Number(edit.sort) || 0, image: edit.image || '' };
     try {
       await api(edit.id ? `/admin/categories/${edit.id}` : '/admin/categories', { method: edit.id ? 'PUT' : 'POST', body });
       setEdit(null); load(); toast('Saqlandi');
@@ -24,11 +25,11 @@ export default function AdminCategories() {
   }
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between"><h1 className="text-2xl font-extrabold">Kategoriyalar</h1><button className="btn-primary" onClick={() => setEdit({ name: '', slug: '', icon: '🍽️', sort: list.length + 1 })}>+ Qo'shish</button></div>
+      <div className="mb-4 flex items-center justify-between"><h1 className="text-2xl font-extrabold">Kategoriyalar</h1><button className="btn-primary" onClick={() => setEdit({ name: '', slug: '', icon: '🍽️', sort: list.length + 1, image: '' })}>+ Qo'shish</button></div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {list.map((c) => (
           <div key={c.id} className="card flex items-center gap-3 p-4">
-            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-2xl">{c.icon}</span>
+            {c.image ? <img src={c.image} alt="" className="h-12 w-16 rounded-xl object-cover" /> : <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-2xl">{c.icon}</span>}
             <div className="flex-1"><div className="font-bold">{c.name}</div><div className="text-xs text-gray-500">/{c.slug} · {c.product_count} mahsulot</div></div>
             <button className="btn-ghost !px-2" onClick={() => setEdit(c)}>✏️</button>
             <button className="btn-ghost !px-2" onClick={() => del(c)}>🗑️</button>
@@ -42,6 +43,7 @@ export default function AdminCategories() {
             <input className="input" required placeholder="Nomi" value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} />
             <input className="input col-span-2" required placeholder="slug (masalan: salatlar)" value={edit.slug} onChange={(e) => setEdit({ ...edit, slug: e.target.value })} />
             <input className="input col-span-2" type="number" placeholder="Tartib" value={edit.sort} onChange={(e) => setEdit({ ...edit, sort: e.target.value })} />
+            <div className="col-span-2"><span className="label">Rasm</span><ImageInput wide value={edit.image} onChange={(v) => setEdit({ ...edit, image: v })} /></div>
             <button className="btn-primary col-span-2">Saqlash</button>
           </form>
         )}
