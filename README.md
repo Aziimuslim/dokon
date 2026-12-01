@@ -19,6 +19,26 @@ Bajardi: Asqarov Azizbek, Raximjonov Kamoliddin, Odiljon Nuriddinov.
 
 ---
 
+## «Reverse injiniring» fani talablari — bajarilishi
+
+| Talab | Holat | Qayerda |
+|---|---|---|
+| Ishlaydigan dastur (manba kodi bilan) | ✅ | shu repozitoriy; o'rnatishsiz demo: `demo/index.html` |
+| Texnik topshiriq (.docx, TNR 14, 1.5 interval) | ✅ | `docs/TT_Online_dokon.docx` |
+| Taqdimot (.pptx, 20–25 slayd) | ✅ | `docs/Online_dokon_himoya.pptx` (25 slayd) |
+| Mavzuga bog'liq, tushunarli interfeys | ✅ | onlayn oziq-ovqat do'koni |
+| Kiritilgan ma'lumotlarni tekshirish | ✅ | serverda `zod`, frontendda forma tekshiruvi; xato — tushunarli xabar |
+| Natijalar jadval / ro'yxat / grafikda | ✅ | admin hisobotlari (grafik), buyurtmalar jadvali, katalog |
+| Kamida 5 ta namunaviy misol | ✅ | 8 ta buyurtma + 11 ssenariy: `docs/TEST_MISOLLAR.md` |
+| Izohli kod, GitHub, README | ✅ | shu fayl |
+| O'rnatish va foydalanish yo'riqnomasi | ✅ | `docs/YORIQNOMA.md` |
+| ➕ Ma'lumotlar bazasi | ✅ | PostgreSQL (12 jadval) |
+| ➕ Autentifikatsiya | ✅ | JWT + bcrypt, rollar |
+| ➕ PDF / CSV eksport | ✅ | buyurtmalar, mahsulotlar, hisobot (CSV); hisobot va chek (PDF) |
+| ➕ Ko'p tillilik (uz/ru/en) | ✅ | sarlavhadagi tanlagich |
+| ➕ Tungi / kunduzgi rejim | ✅ | sarlavhadagi 🌙 / ☀️ |
+| Web: mobilga moslashuvchan dizayn | ✅ | mobile-first, pastki navigatsiya |
+
 ## 1. Tez ishga tushirish (lokal)
 
 Talab: **Node.js 20+**, **PostgreSQL 14+**.
@@ -34,7 +54,7 @@ npm run install:all
 # 3) Sozlamalar
 cp backend/.env.example backend/.env
 
-# 4) Jadvallar + demo ma'lumotlar (21 mahsulot, 3 kategoriya, aksiyalar, foydalanuvchilar)
+# 4) Jadvallar + demo ma'lumotlar (21 mahsulot, 3 kategoriya, aksiyalar, 5 foydalanuvchi, 8 namunaviy buyurtma)
 npm run seed
 
 # 5) Ikki terminalda:
@@ -147,7 +167,7 @@ sudo -u postgres psql -c "CREATE DATABASE dokon_test OWNER dokon;"
 npm test
 ```
 
-16 ta test: narx hisobi, imzo, holat o'tishlari (unit) va API integratsion testlari — ro'yxat/login, refresh rotatsiyasi, rollar, SQL-injection, XSS, soxta imzo/summa bilan buyurtma, soxta to'lov callback'i, eskirgan narx bilan buyurtma, to'liq oqim *savat → to'lov → kuryer → yetkazildi*.
+19 ta test: narx hisobi, imzo, holat o'tishlari, CSV ekranlash (unit) va API integratsion testlari — ro'yxat/login, refresh rotatsiyasi, rollar, SQL-injection, XSS, soxta imzo/summa bilan buyurtma, soxta to'lov callback'i, eskirgan narx bilan buyurtma, to'liq oqim *savat → to'lov → kuryer → yetkazildi*.
 
 GitHub Actions (`.github/workflows/ci.yml`) har bir push va pull request'da PostgreSQL bilan testlarni va frontend build'ni avtomatik tekshiradi.
 

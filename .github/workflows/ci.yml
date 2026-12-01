@@ -32,6 +32,8 @@ jobs:
       - run: npm run install:all
       - name: Backend testlari
         run: npm test
+      - name: i18n tekshiruvi (t() funksiyasini yopuvchi o'zgaruvchilar yo'q)
+        run: "! grep -rnE '(const|let|var) t *=|\\(t\\) *=>|\\(\\[?t, ' frontend/src --include=*.jsx"
       - name: Frontend build
         run: npm run build
 

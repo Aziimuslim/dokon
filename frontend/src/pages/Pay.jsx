@@ -8,7 +8,7 @@ import { PageLoader } from '../components/ui';
 export default function Pay() {
   const { id } = useParams();
   const [sp] = useSearchParams();
-  const t = sp.get('t');
+  const token = sp.get('t');
   const [info, setInfo] = useState(null);
   const [err, setErr] = useState('');
   const [step, setStep] = useState('card');
@@ -16,7 +16,7 @@ export default function Pay() {
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => { api(`/payment/sandbox/${id}?t=${encodeURIComponent(t || '')}`).then(setInfo).catch((e) => setErr(e.message)); }, [id, t]);
+  useEffect(() => { api(`/payment/sandbox/${id}?t=${encodeURIComponent(token || '')}`).then(setInfo).catch((e) => setErr(e.message)); }, [id, token]);
 
   if (err && !info) return <div className="container-x pt-10 text-center text-red-600">{err}</div>;
   if (!info) return <PageLoader />;
@@ -30,7 +30,7 @@ export default function Pay() {
     if (step === 'card') { setStep('sms'); return; }
     setBusy(true); setErr('');
     try {
-      setResult(await api(`/payment/sandbox/${id}/confirm`, { method: 'POST', body: { t, ...card } }));
+      setResult(await api(`/payment/sandbox/${id}/confirm`, { method: 'POST', body: { t: token, ...card } }));
     } catch (e2) {
       setErr(e2.message);
     } finally { setBusy(false); }

@@ -19,8 +19,8 @@ export default function Home() {
   }, []);
   useEffect(() => {
     if (promos.length < 2) return;
-    const t = setInterval(() => setSlide((s) => (s + 1) % promos.length), 5000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setSlide((s) => (s + 1) % promos.length), 5000);
+    return () => clearInterval(timer);
   }, [promos.length]);
 
   return (

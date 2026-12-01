@@ -17,8 +17,8 @@ export default function Order() {
   const load = () => api(`/orders/${id}`).then(setO).catch(() => setErr(true));
   useEffect(() => {
     load();
-    const t = setInterval(load, 10000); // holatni avtomatik yangilash
-    return () => clearInterval(t);
+    const timer = setInterval(load, 10000); // holatni avtomatik yangilash
+    return () => clearInterval(timer);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 

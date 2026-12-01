@@ -66,7 +66,7 @@ export default function AdminOrders() {
     if (q.trim()) p.set('q', q.trim());
     return api(`/admin/orders?${p}`).then(setList);
   };
-  useEffect(() => { load(); const t = setInterval(load, 20000); return () => clearInterval(t); /* eslint-disable-next-line */ }, [status]);
+  useEffect(() => { load(); const timer = setInterval(load, 20000); return () => clearInterval(timer); /* eslint-disable-next-line */ }, [status]);
   useEffect(() => { api('/admin/users?role=courier').then((u) => setCouriers(u.filter((x) => x.is_active))); }, []);
 
   return (

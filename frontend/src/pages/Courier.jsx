@@ -9,7 +9,7 @@ export default function Courier() {
   const [filter, setFilter] = useState('active');
   const toast = useToast();
   const load = () => api('/courier/orders').then(setList).catch(() => setList([]));
-  useEffect(() => { load(); const t = setInterval(load, 15000); return () => clearInterval(t); }, []);
+  useEffect(() => { load(); const timer = setInterval(load, 15000); return () => clearInterval(timer); }, []);
 
   async function update(id, status) {
     try { await api(`/courier/orders/${id}`, { method: 'PUT', body: { status } }); toast(`#${id}: ${STATUS[status].label}`); load(); }
