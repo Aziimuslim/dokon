@@ -242,7 +242,8 @@ r.get('/admin/reports', validate(z.object({ days: z.coerce.number().int().min(1)
 /** CSV katagi: qo'shtirnoq/vergul ekranlanadi; Excel formula-injeksiyasining oldi olinadi (=, +, -, @) */
 export function csvCell(v) {
   let s = v == null ? '' : String(v);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  // Telefon kabi sof raqamlar (+998 90 ...) formula emas — ularni o'zgartirmaymiz
+  if (/^[=@\t\r]/.test(s) || (/^[+-]/.test(s) && !/^[+-][\d ]+$/.test(s))) s = `'${s}`;
   return /[",\n\r;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 export const toCsv = (header, rows) => '\uFEFF' + [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n');

@@ -170,7 +170,7 @@ function applyTheme() { document.documentElement.dataset.theme = THEME; document
 window.setLang = (l) => { LANG = l; pset('lang', l); applyTheme(); render(); };
 window.toggleTheme = () => { THEME = THEME === 'dark' ? 'light' : 'dark'; pset('theme', THEME); applyTheme(); render(); };
 /** CSV yuklab olish (Excel uchun BOM bilan; formula-injeksiyadan himoya) */
-function csvCell(v) { let s = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function csvCell(v) { let s = v == null ? '' : String(v); if (/^[=@\t\r]/.test(s) || (/^[+-]/.test(s) && !/^[+-][\d ]+$/.test(s))) s = "'" + s; return /[",\n\r;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
 function downloadCsv(name, header, rows) {
   const csv = '\uFEFF' + [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n');
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));

@@ -55,7 +55,9 @@ test('csvCell: qo\'shtirnoq, vergul va Excel formula-injeksiyasi', async () => {
   assert.equal(csvCell('a,b'), '"a,b"');
   assert.equal(csvCell('u "x"'), '"u ""x"""');
   assert.equal(csvCell('=HYPERLINK("http://x")'), '"\'=HYPERLINK(""http://x"")"');
-  assert.equal(csvCell('+998901234567'), "'+998901234567");
+  assert.equal(csvCell('+998901234567'), '+998901234567');
+  assert.equal(csvCell('+SUM(A1:A9)'), "'+SUM(A1:A9)");
+  assert.equal(csvCell('-1+2'), "'-1+2");
   assert.equal(csvCell(null), '');
   assert.ok(toCsv(['A'], [[1]]).startsWith('﻿A\r\n1'));
 });
