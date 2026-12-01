@@ -5,6 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { pool } from './pool.js';
 import { migrate } from './migrate.js';
 import { UPLOAD_DIR } from '../paths.js';
+import { config } from '../config.js';
+import { hmac, orderString } from '../utils/signature.js';
+import { calcTotals } from '../utils/pricing.js';
 
 const categories = [
   { name: 'Fastfud', slug: 'fastfud', icon: '🍔', sort: 1 },
@@ -67,6 +70,54 @@ export async function upgradeSeedImages(db = pool) {
   await db.query(`UPDATE promotions SET image=$1 WHERE image='' AND emoji='🍰'`, [HERO.shirin]);
 }
 
+/**
+ * Namunaviy (test) buyurtmalar — TT va himoya uchun 8 ta tayyor misol.
+ * [mijoz email, [[mahsulot №, miqdor], ...], to'lov usuli, holat, necha kun oldin, manzil]
+ */
+const SAMPLE_ORDERS = [
+  ['user@dokon.uz', [[1, 2], [8, 2], [17, 2]], 'payme', 'delivered', 6, "Toshkent, Chilonzor 9-kvartal, 12-uy"],
+  ['dilnoza@dokon.uz', [[5, 1], [18, 2]], 'click', 'delivered', 5, "Toshkent, Yunusobod 4-mavze, 7-uy"],
+  ['jasur@dokon.uz', [[10, 1]], 'card', 'delivered', 4, "Toshkent, Mirzo Ulug'bek, Buyuk Ipak yo'li 45"],
+  ['user@dokon.uz', [[3, 2], [4, 1], [20, 3]], 'cash', 'delivered', 3, "Toshkent, Chilonzor 9-kvartal, 12-uy"],
+  ['dilnoza@dokon.uz', [[12, 2], [14, 3], [19, 2]], 'payme', 'on_the_way', 1, "Toshkent, Yunusobod 4-mavze, 7-uy"],
+  ['jasur@dokon.uz', [[6, 1], [9, 1], [17, 1]], 'click', 'preparing', 0, "Toshkent, Sergeli 5, 21-uy"],
+  ['user@dokon.uz', [[2, 1], [7, 2]], 'cash', 'accepted', 0, "Toshkent, Shayxontohur, Navoiy 30"],
+  ['jasur@dokon.uz', [[13, 4], [21, 2]], 'card', 'cancelled', 2, "Toshkent, Sergeli 5, 21-uy"],
+];
+const FLOW = ['accepted', 'preparing', 'on_the_way', 'delivered'];
+
+async function seedOrders(client) {
+  const prods = (await client.query('SELECT id AS product_id, name, price, discount FROM products ORDER BY id')).rows;
+  const users = Object.fromEntries((await client.query('SELECT id, email, phone FROM users')).rows.map((u) => [u.email, u]));
+  const courier = users['courier@dokon.uz'].id;
+  for (const [email, items, pm, status, daysAgo, address] of SAMPLE_ORDERS) {
+    const u = users[email];
+    const totals = calcTotals(items.map(([n, q]) => ({ ...prods[n - 1], quantity: q })));
+    const at = new Date(Date.now() - daysAgo * 86400_000 - 3 * 3600_000);
+    const paid = status === 'delivered' || (pm !== 'cash' && status !== 'cancelled');
+    const { rows } = await client.query(
+      `INSERT INTO orders (user_id, courier_id, subtotal, delivery_fee, total, status, payment_method, payment_status, address, phone, signature, created_at, updated_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'',$11,$11) RETURNING *`,
+      [u.id, ['on_the_way', 'delivered', 'preparing'].includes(status) ? courier : null, totals.subtotal, totals.delivery_fee, totals.total,
+        status, pm, status === 'cancelled' ? 'pending' : paid ? 'paid' : 'pending', address, u.phone, at]);
+    const o = rows[0];
+    await client.query('UPDATE orders SET signature=$1 WHERE id=$2', [hmac(config.orderSignSecret, orderString(o)), o.id]);
+    for (const it of totals.items) {
+      await client.query('INSERT INTO order_items (order_id, product_id, name, quantity, price) VALUES ($1,$2,$3,$4,$5)', [o.id, it.product_id, it.name, it.quantity, it.price]);
+    }
+    const steps = status === 'cancelled' ? ['accepted', 'cancelled'] : FLOW.slice(0, FLOW.indexOf(status) + 1);
+    for (const [k, st] of steps.entries()) {
+      await client.query('INSERT INTO order_status_history (order_id, status, created_at) VALUES ($1,$2,$3)', [o.id, st, new Date(+at + k * 15 * 60_000)]);
+    }
+    if (pm !== 'cash' && status !== 'cancelled') {
+      await client.query(`INSERT INTO payments (order_id, provider, amount, status, provider_txn, paid_at) VALUES ($1,$2,$3,'paid',$4,$5)`,
+        [o.id, pm, o.total, `${pm}-demo-${o.id}`, new Date(+at + 60_000)]);
+    }
+    await client.query('INSERT INTO notifications (user_id, title, body, created_at) VALUES ($1,$2,$3,$4)',
+      [u.id, `Buyurtma #${o.id} qabul qilindi`, `Jami: ${o.total.toLocaleString('ru-RU')} so'm`, at]);
+  }
+}
+
 export async function seed({ reset = false } = {}) {
   await migrate();
   const client = await pool.connect();
@@ -108,10 +159,13 @@ export async function seed({ reset = false } = {}) {
       `INSERT INTO users (name, phone, email, password_hash, role) VALUES
        ('Administrator', '+998900000001', 'admin@dokon.uz', $1, 'admin'),
        ('Kuryer Sardor', '+998900000002', 'courier@dokon.uz', $2, 'courier'),
-       ('Test Mijoz', '+998900000003', 'user@dokon.uz', $3, 'customer')`,
+       ('Test Mijoz', '+998900000003', 'user@dokon.uz', $3, 'customer'),
+       ('Dilnoza Karimova', '+998900000004', 'dilnoza@dokon.uz', $3, 'customer'),
+       ('Jasur Toshmatov', '+998900000005', 'jasur@dokon.uz', $3, 'customer')`,
       [hash('Admin12345'), hash('Courier12345'), hash('User12345')]);
+    await seedOrders(client);
     await client.query('COMMIT');
-    console.log('✔ Seed: 3 kategoriya, %d mahsulot, 3 aksiya, 3 foydalanuvchi', products.length);
+    console.log('✔ Seed: 3 kategoriya, %d mahsulot, 3 aksiya, 5 foydalanuvchi, %d namunaviy buyurtma', products.length, SAMPLE_ORDERS.length);
   } catch (e) {
     await client.query('ROLLBACK');
     throw e;

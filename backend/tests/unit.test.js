@@ -48,3 +48,14 @@ test('holat o\'tishlari', () => {
 test('clean HTML teglarini olib tashlaydi', () => {
   assert.equal(clean('<script>alert(1)</script>Salom'), 'alert(1)Salom');
 });
+
+test('csvCell: qo\'shtirnoq, vergul va Excel formula-injeksiyasi', async () => {
+  const { csvCell, toCsv } = await import('../src/routes/admin.js');
+  assert.equal(csvCell('oddiy'), 'oddiy');
+  assert.equal(csvCell('a,b'), '"a,b"');
+  assert.equal(csvCell('u "x"'), '"u ""x"""');
+  assert.equal(csvCell('=HYPERLINK("http://x")'), '"\'=HYPERLINK(""http://x"")"');
+  assert.equal(csvCell('+998901234567'), "'+998901234567");
+  assert.equal(csvCell(null), '');
+  assert.ok(toCsv(['A'], [[1]]).startsWith('﻿A\r\n1'));
+});

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { t } from '../lib/i18n';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, fmt, PAY_METHODS } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
@@ -56,7 +57,7 @@ export default function Checkout() {
 
   if (!quote) return <PageLoader />;
   if (!quote.items?.length) {
-    return <div className="container-x pt-6"><Empty icon="🛒" title="Savat bo'sh" action={<Link to="/catalog" className="btn-primary">Katalog</Link>} /></div>;
+    return <div className="container-x pt-6"><Empty icon="🛒" title={t("Savat bo'sh")} action={<Link to="/catalog" className="btn-primary">{t("Katalog")}</Link>} /></div>;
   }
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target ? e.target.value : e });
@@ -71,11 +72,11 @@ export default function Checkout() {
       });
       placed.current = true;
       if (form.saveAddress && !addresses.some((a) => a.address === form.address)) {
-        api('/profile/addresses', { method: 'POST', body: { label: 'Uy', address: form.address } }).catch(() => {});
+        api('/profile/addresses', { method: 'POST', body: { label: t("Uy"), address: form.address } }).catch(() => {});
       }
       await reload();
       if (order.payment_method === 'cash') {
-        toast('Buyurtma qabul qilindi!');
+        toast(t("Buyurtma qabul qilindi!"));
         nav(`/orders/${order.id}`);
       } else {
         const pay = await api('/payment', { method: 'POST', body: { order_id: order.id } });
@@ -96,11 +97,11 @@ export default function Checkout() {
 
   return (
     <div className="container-x pt-6">
-      <h1 className="mb-5 text-2xl font-extrabold sm:text-3xl">Buyurtmani rasmiylashtirish</h1>
+      <h1 className="mb-5 text-2xl font-extrabold sm:text-3xl">{t("Buyurtmani rasmiylashtirish")}</h1>
       <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[1fr_380px]">
         <div className="space-y-5">
           <section className="card p-5">
-            <h2 className="mb-4 flex items-center gap-2 text-lg font-bold"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-500 text-sm text-white">1</span> Yetkazish manzili</h2>
+            <h2 className="mb-4 flex items-center gap-2 text-lg font-bold"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-500 text-sm text-white">1</span> {t("Yetkazish manzili")}</h2>
             {addresses.length > 0 && (
               <div className="mb-3 flex flex-wrap gap-2">
                 {addresses.map((a) => (
@@ -110,26 +111,26 @@ export default function Checkout() {
             )}
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <Field label="Manzil" error={errors.address}>
-                  <input className="input" required minLength={5} placeholder="Shahar, tuman, ko'cha, uy, xonadon" value={form.address} onChange={set('address')} />
+                <Field label={t("Manzil")} error={errors.address}>
+                  <input className="input" required minLength={5} placeholder={t("Shahar, tuman, ko'cha, uy, xonadon")} value={form.address} onChange={set('address')} />
                 </Field>
                 <label className="mt-2 flex items-center gap-2 text-sm text-gray-600">
-                  <input type="checkbox" className="accent-brand-500" checked={!!form.saveAddress} onChange={(e) => setForm({ ...form, saveAddress: e.target.checked })} /> Manzilni saqlash
+                  <input type="checkbox" className="accent-brand-500" checked={!!form.saveAddress} onChange={(e) => setForm({ ...form, saveAddress: e.target.checked })} /> {t("Manzilni saqlash")}
                 </label>
               </div>
-              <Field label="Telefon" error={errors.phone}>
+              <Field label={t("Telefon")} error={errors.phone}>
                 <input className="input" required type="tel" placeholder="+998 90 123 45 67" value={form.phone} onChange={set('phone')} />
               </Field>
-              <Field label="Izoh (ixtiyoriy)">
-                <input className="input" maxLength={500} placeholder="Podyezd, qavat, domofon..." value={form.comment} onChange={set('comment')} />
+              <Field label={t("Izoh (ixtiyoriy)")}>
+                <input className="input" maxLength={500} placeholder={t("Podyezd, qavat, domofon...")} value={form.comment} onChange={set('comment')} />
               </Field>
             </div>
           </section>
 
           <section className="card p-5">
-            <h2 className="mb-4 flex items-center gap-2 text-lg font-bold"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-500 text-sm text-white">2</span> Yetkazish vaqti</h2>
+            <h2 className="mb-4 flex items-center gap-2 text-lg font-bold"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-500 text-sm text-white">2</span> {t("Yetkazish vaqti")}</h2>
             <div className="flex flex-wrap gap-2">
-              <button type="button" className={form.delivery_time === 'asap' ? 'chip-on' : 'chip-off'} onClick={() => set('delivery_time')('asap')}>⚡ Imkon qadar tez</button>
+              <button type="button" className={form.delivery_time === 'asap' ? 'chip-on' : 'chip-off'} onClick={() => set('delivery_time')('asap')}>{t("⚡ Imkon qadar tez")}</button>
               {timeSlots.map((s) => (
                 <button type="button" key={s} className={form.delivery_time === s ? 'chip-on' : 'chip-off'} onClick={() => set('delivery_time')(s)}>{s}</button>
               ))}
@@ -137,7 +138,7 @@ export default function Checkout() {
           </section>
 
           <section className="card p-5">
-            <h2 className="mb-4 flex items-center gap-2 text-lg font-bold"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-500 text-sm text-white">3</span> To'lov usuli</h2>
+            <h2 className="mb-4 flex items-center gap-2 text-lg font-bold"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-500 text-sm text-white">3</span> {t("To'lov usuli")}</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               {Object.keys(PAY_METHODS).map((m) => (
                 <label key={m} className={`flex cursor-pointer items-center gap-3 rounded-xl border-2 p-3 transition ${form.payment_method === m ? 'border-brand-500 bg-brand-50' : 'border-gray-100 hover:border-gray-200'}`}>
@@ -147,25 +148,25 @@ export default function Checkout() {
                 </label>
               ))}
             </div>
-            {form.payment_method !== 'cash' && <p className="mt-3 text-xs text-gray-500">🔒 To'lov sahifasiga yo'naltirilasiz (sandbox/test rejimi).</p>}
+            {form.payment_method !== 'cash' && <p className="mt-3 text-xs text-gray-500">{t("🔒 To'lov sahifasiga yo'naltirilasiz (sandbox/test rejimi).")}</p>}
           </section>
         </div>
 
         <aside className="card h-fit p-5 lg:sticky lg:top-24">
-          <h2 className="mb-3 text-lg font-bold">Buyurtmangiz</h2>
+          <h2 className="mb-3 text-lg font-bold">{t("Buyurtmangiz")}</h2>
           <ul className="mb-4 max-h-64 space-y-2 overflow-y-auto text-sm">
             {quote.items.map((i) => (
               <li key={i.product_id} className="flex justify-between gap-2"><span className="text-gray-600">{i.name} × {i.quantity}</span><span className="shrink-0 font-medium">{fmt(i.line_total)}</span></li>
             ))}
           </ul>
           <div className="space-y-2 border-t pt-3 text-sm">
-            <div className="flex justify-between"><span className="text-gray-500">Mahsulotlar</span><span>{fmt(quote.subtotal)}</span></div>
-            <div className="flex justify-between"><span className="text-gray-500">Yetkazish</span><span>{quote.delivery_fee ? fmt(quote.delivery_fee) : 'Bepul'}</span></div>
+            <div className="flex justify-between"><span className="text-gray-500">{t("Mahsulotlar")}</span><span>{fmt(quote.subtotal)}</span></div>
+            <div className="flex justify-between"><span className="text-gray-500">{t("Yetkazish")}</span><span>{quote.delivery_fee ? fmt(quote.delivery_fee) : t("Bepul")}</span></div>
           </div>
-          <div className="mt-3 flex justify-between border-t pt-3 text-xl font-extrabold"><span>Jami</span><span>{fmt(quote.total)}</span></div>
+          <div className="mt-3 flex justify-between border-t pt-3 text-xl font-extrabold"><span>{t("Jami")}</span><span>{fmt(quote.total)}</span></div>
           {notice && <div className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">⚠️ {notice} Yangilangan summa ko'rsatildi.</div>}
-          <button className="btn-primary mt-4 w-full !py-3 text-lg" disabled={busy}>{busy ? 'Yuborilmoqda...' : form.payment_method === 'cash' ? 'Buyurtma berish' : "To'lovga o'tish"}</button>
-          <p className="mt-2 flex items-center justify-center gap-1 text-center text-xs text-gray-400">🔏 Summa server tomonidan hisoblangan va imzolangan</p>
+          <button className="btn-primary mt-4 w-full !py-3 text-lg" disabled={busy}>{busy ? t("Yuborilmoqda...") : form.payment_method === 'cash' ? t("Buyurtma berish") : t("To'lovga o'tish")}</button>
+          <p className="mt-2 flex items-center justify-center gap-1 text-center text-xs text-gray-400">{t("🔏 Summa server tomonidan hisoblangan va imzolangan")}</p>
         </aside>
       </form>
     </div>

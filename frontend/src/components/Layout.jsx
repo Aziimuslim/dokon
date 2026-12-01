@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { t } from '../lib/i18n';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { api } from '../lib/api';
+import { LANGS, usePrefs } from '../lib/i18n';
 
 function CartIcon({ count }) {
   return (
@@ -20,7 +22,7 @@ function SearchBox({ className = '' }) {
   useEffect(() => { if (loc.pathname !== '/catalog') setQ(''); }, [loc.pathname]);
   return (
     <form className={`relative ${className}`} onSubmit={(e) => { e.preventDefault(); nav(`/catalog${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`); }}>
-      <input className="input !rounded-full !bg-gray-100 !py-2 pl-10 focus:!bg-white" placeholder="Burger, pitsa, tort..." value={q} onChange={(e) => setQ(e.target.value)} aria-label="Qidiruv" />
+      <input className="input !rounded-full !bg-gray-100 !py-2 pl-10 focus:!bg-white" placeholder={t("Burger, pitsa, tort...")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t("Qidiruv")} />
       <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
     </form>
   );
@@ -42,7 +44,7 @@ function UserMenu() {
     document.addEventListener('mousedown', h);
     return () => document.removeEventListener('mousedown', h);
   }, []);
-  if (!user) return <Link to="/login" className="btn-primary !px-4 !py-2">Kirish</Link>;
+  if (!user) return <Link to="/login" className="btn-primary !px-4 !py-2">{t("Kirish")}</Link>;
   return (
     <div className="relative" ref={ref}>
       <button className="flex items-center gap-2 rounded-full p-1 pr-3 hover:bg-gray-100" onClick={() => setOpen(!open)}>
@@ -54,15 +56,32 @@ function UserMenu() {
       </button>
       {open && (
         <div className="absolute right-0 mt-2 w-56 overflow-hidden rounded-2xl border border-gray-100 bg-white py-1 shadow-xl" onClick={() => setOpen(false)}>
-          <Link to="/profile" className="block px-4 py-2.5 hover:bg-gray-50">👤 Profil</Link>
-          <Link to="/profile?tab=orders" className="block px-4 py-2.5 hover:bg-gray-50">📦 Buyurtmalarim</Link>
+          <Link to="/profile" className="block px-4 py-2.5 hover:bg-gray-50">{t("👤 Profil")}</Link>
+          <Link to="/profile?tab=orders" className="block px-4 py-2.5 hover:bg-gray-50">{t("📦 Buyurtmalarim")}</Link>
           <Link to="/profile?tab=notifications" className="flex items-center justify-between px-4 py-2.5 hover:bg-gray-50">🔔 Bildirishnomalar {unread > 0 && <span className="rounded-full bg-accent-500 px-2 text-xs font-bold text-white">{unread}</span>}</Link>
-          {user.role === 'admin' && <Link to="/admin" className="block px-4 py-2.5 font-medium text-brand-700 hover:bg-gray-50">⚙️ Admin panel</Link>}
-          {user.role === 'courier' && <Link to="/courier" className="block px-4 py-2.5 font-medium text-brand-700 hover:bg-gray-50">🛵 Kuryer paneli</Link>}
-          <button className="block w-full border-t px-4 py-2.5 text-left text-red-600 hover:bg-gray-50" onClick={async () => { await logout(); nav('/'); }}>Chiqish</button>
+          {user.role === 'admin' && <Link to="/admin" className="block px-4 py-2.5 font-medium text-brand-700 hover:bg-gray-50">{t("⚙️ Admin panel")}</Link>}
+          {user.role === 'courier' && <Link to="/courier" className="block px-4 py-2.5 font-medium text-brand-700 hover:bg-gray-50">{t("🛵 Kuryer paneli")}</Link>}
+          <button className="block w-full border-t px-4 py-2.5 text-left text-red-600 hover:bg-gray-50" onClick={async () => { await logout(); nav('/'); }}>{t("Chiqish")}</button>
         </div>
       )}
     </div>
+  );
+}
+
+function PrefsControls() {
+  const { lang, setLang, theme, setTheme } = usePrefs();
+  return (
+    <>
+      <select aria-label={t("Til")} value={lang} onChange={(e) => setLang(e.target.value)}
+        className="h-9 cursor-pointer rounded-full border border-gray-200 bg-white px-2 text-xs font-bold text-gray-700 outline-none hover:border-brand-400">
+        {LANGS.map((l) => <option key={l.code} value={l.code}>{l.short}</option>)}
+      </select>
+      <button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} title={theme === 'dark' ? t("Kunduzgi rejim") : t("Tungi rejim")}
+        aria-label={theme === 'dark' ? t("Kunduzgi rejim") : t("Tungi rejim")}
+        className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-base hover:border-brand-400">
+        {theme === 'dark' ? '☀️' : '🌙'}
+      </button>
+    </>
   );
 }
 
@@ -77,12 +96,13 @@ export function Header() {
           <span className="hidden text-lg font-extrabold tracking-tight sm:block">Online<span className="text-brand-500">do'kon</span></span>
         </Link>
         <nav className="ml-2 hidden items-center md:flex">
-          <NavLink to="/" end className={navCls}>Bosh sahifa</NavLink>
-          <NavLink to="/catalog" className={navCls}>Katalog</NavLink>
+          <NavLink to="/" end className={navCls}>{t("Bosh sahifa")}</NavLink>
+          <NavLink to="/catalog" className={navCls}>{t("Katalog")}</NavLink>
         </nav>
         <SearchBox className="mx-auto hidden w-full max-w-md sm:block" />
-        <div className="ml-auto flex items-center gap-2 sm:ml-0">
-          <Link to="/cart" className="hidden items-center gap-2 rounded-full p-2 text-gray-700 hover:bg-gray-100 hover:text-brand-600 md:inline-flex" aria-label="Savat">
+        <div className="ml-auto flex items-center gap-1.5 sm:ml-0 sm:gap-2">
+          <PrefsControls />
+          <Link to="/cart" className="hidden items-center gap-2 rounded-full p-2 text-gray-700 hover:bg-gray-100 hover:text-brand-600 md:inline-flex" aria-label={t("Savat")}>
             <CartIcon count={count} />
           </Link>
           <UserMenu />
@@ -99,10 +119,10 @@ function BottomNav() {
   const cls = ({ isActive }) => `flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${isActive ? 'text-brand-600' : 'text-gray-500'}`;
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-gray-100 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
-      <NavLink to="/" end className={cls}><span className="text-xl">🏠</span>Bosh</NavLink>
-      <NavLink to="/catalog" className={cls}><span className="text-xl">📋</span>Katalog</NavLink>
-      <NavLink to="/cart" className={cls}><span className="relative text-xl">🛒{count > 0 && <span className="absolute -right-3 -top-1 rounded-full bg-accent-500 px-1.5 text-[10px] font-bold text-white">{count}</span>}</span>Savat</NavLink>
-      <NavLink to={user ? '/profile' : '/login'} className={cls}><span className="text-xl">👤</span>{user ? 'Profil' : 'Kirish'}</NavLink>
+      <NavLink to="/" end className={cls}><span className="text-xl">🏠</span>{t("Bosh")}</NavLink>
+      <NavLink to="/catalog" className={cls}><span className="text-xl">📋</span>{t("Katalog")}</NavLink>
+      <NavLink to="/cart" className={cls}><span className="relative text-xl">🛒{count > 0 && <span className="absolute -right-3 -top-1 rounded-full bg-accent-500 px-1.5 text-[10px] font-bold text-white">{count}</span>}</span>{t("Savat")}</NavLink>
+      <NavLink to={user ? '/profile' : '/login'} className={cls}><span className="text-xl">👤</span>{user ? t("Profil") : t("Kirish")}</NavLink>
     </nav>
   );
 }
@@ -113,21 +133,21 @@ function Footer() {
       <div className="container-x grid gap-8 py-10 text-sm text-gray-600 sm:grid-cols-3">
         <div>
           <div className="mb-2 text-lg font-extrabold text-gray-900">Online<span className="text-brand-500">do'kon</span></div>
-          <p>Fastfud, shirinliklar va ichimliklar — uyingizgacha tez va xavfsiz yetkazib beramiz.</p>
+          <p>{t("Fastfud, shirinliklar va ichimliklar — uyingizgacha tez va xavfsiz yetkazib beramiz.")}</p>
         </div>
         <div>
-          <div className="mb-2 font-semibold text-gray-900">Bo'limlar</div>
+          <div className="mb-2 font-semibold text-gray-900">{t("Bo'limlar")}</div>
           <ul className="space-y-1">
-            <li><Link to="/catalog?category=fastfud" className="hover:text-brand-600">🍔 Fastfud</Link></li>
-            <li><Link to="/catalog?category=shirinliklar" className="hover:text-brand-600">🍰 Shirinliklar</Link></li>
-            <li><Link to="/catalog?category=ichimliklar" className="hover:text-brand-600">🥤 Ichimliklar</Link></li>
+            <li><Link to="/catalog?category=fastfud" className="hover:text-brand-600">{t("🍔 Fastfud")}</Link></li>
+            <li><Link to="/catalog?category=shirinliklar" className="hover:text-brand-600">{t("🍰 Shirinliklar")}</Link></li>
+            <li><Link to="/catalog?category=ichimliklar" className="hover:text-brand-600">{t("🥤 Ichimliklar")}</Link></li>
           </ul>
         </div>
         <div>
-          <div className="mb-2 font-semibold text-gray-900">Aloqa</div>
+          <div className="mb-2 font-semibold text-gray-900">{t("Aloqa")}</div>
           <p>📞 +998 71 200 00 00</p>
-          <p>🕘 Har kuni 09:00 — 23:00</p>
-          <p className="mt-2">💳 Payme · Click · Karta · Naqd</p>
+          <p>{t("🕘 Har kuni 09:00 — 23:00")}</p>
+          <p className="mt-2">{t("💳 Payme · Click · Karta · Naqd")}</p>
         </div>
       </div>
       <div className="border-t border-gray-100 py-4 text-center text-xs text-gray-400">© {new Date().getFullYear()} Online do'kon · TATU, RVI002-3</div>

@@ -19,3 +19,60 @@
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
+
+/* ================= Tungi rejim (html.dark) =================
+   Komponentlar Tailwind'ning oddiy klasslaridan foydalanadi; tungi rejimda asosiy
+   fon, matn va chegara ranglari shu yerda qayta belgilanadi. */
+html.dark { color-scheme: dark; }
+html.dark body { background-color: #0f1115; color: #e5e7eb; }
+html.dark .card, html.dark .bg-white { background-color: #1a1d24; }
+html.dark .bg-white\/90 { background-color: rgb(20 22 28 / 0.92); }
+html.dark .bg-white\/20 { background-color: rgb(255 255 255 / 0.18); }
+html.dark .bg-gray-50 { background-color: #14171d; }
+html.dark .bg-gray-100 { background-color: #23272f; }
+html.dark .bg-gray-200 { background-color: #2c313a; }
+html.dark .bg-brand-50, html.dark .bg-brand-50\/60, html.dark .bg-brand-50\/50 { background-color: rgb(249 115 22 / 0.12); }
+html.dark .bg-brand-100 { background-color: rgb(249 115 22 / 0.22); }
+html.dark .bg-amber-50 { background-color: rgb(245 158 11 / 0.12); }
+html.dark .bg-red-50 { background-color: rgb(239 68 68 / 0.14); }
+html.dark .bg-violet-50 { background-color: rgb(139 92 246 / 0.14); }
+html.dark .bg-green-100 { background-color: rgb(34 197 94 / 0.18); }
+html.dark .bg-blue-100 { background-color: rgb(59 130 246 / 0.2); }
+html.dark .bg-amber-100 { background-color: rgb(245 158 11 / 0.2); }
+html.dark .bg-violet-100 { background-color: rgb(139 92 246 / 0.22); }
+html.dark .bg-red-100 { background-color: rgb(239 68 68 / 0.2); }
+html.dark .text-gray-900 { color: #f3f4f6; }
+html.dark .text-gray-800 { color: #e5e7eb; }
+html.dark .text-gray-700 { color: #d1d5db; }
+html.dark .text-gray-600 { color: #b8bec8; }
+html.dark .text-gray-500 { color: #9aa1ad; }
+html.dark .text-brand-700, html.dark .text-brand-800 { color: #fdba74; }
+html.dark .text-blue-700 { color: #93c5fd; }
+html.dark .text-amber-700, html.dark .text-amber-800 { color: #fcd34d; }
+html.dark .text-violet-700, html.dark .text-violet-800 { color: #c4b5fd; }
+html.dark .text-green-700 { color: #86efac; }
+html.dark .text-red-700 { color: #fca5a5; }
+html.dark .border-gray-100, html.dark .border-gray-200, html.dark .border-b, html.dark .border-t { border-color: #2c313a; }
+html.dark .divide-gray-100 > * + *, html.dark .divide-gray-50 > * + * { border-color: #2c313a; }
+html.dark .shadow-card { box-shadow: 0 2px 12px -2px rgb(0 0 0 / 0.5); }
+html.dark .input { background-color: #14171d; border-color: #2f3540; color: #f3f4f6; }
+html.dark .input:focus { border-color: #fb923c; box-shadow: 0 0 0 4px rgb(249 115 22 / 0.2); }
+html.dark .chip-off, html.dark .btn-outline { background-color: #1a1d24; border-color: #2f3540; color: #e5e7eb; }
+html.dark .btn-ghost { color: #b8bec8; }
+html.dark .hover\:bg-gray-50:hover, html.dark .hover\:bg-gray-100:hover { background-color: #23272f; }
+html.dark .hover\:bg-white:hover { background-color: #2c313a; }
+html.dark .hover\:bg-brand-50\/50:hover { background-color: rgb(249 115 22 / 0.1); }
+html.dark select, html.dark option { background-color: #1a1d24; color: #e5e7eb; }
+html.dark .from-black\/40 { --tw-gradient-from: rgb(0 0 0 / 0.5) var(--tw-gradient-from-position); }
+
+/* ================= Chop etish / PDF ================= */
+@media print {
+  header, footer, nav, .no-print, #toasts { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .card { box-shadow: none !important; border: 1px solid #ddd; }
+  main { padding: 0 !important; }
+  .print-only { display: block !important; }
+}
+.print-only { display: none; }
+html.dark .\!bg-gray-100 { background-color: #23272f !important; }
+html.dark .focus\:\!bg-white:focus { background-color: #14171d !important; }

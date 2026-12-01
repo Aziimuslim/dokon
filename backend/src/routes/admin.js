@@ -238,4 +238,49 @@ r.get('/admin/reports', validate(z.object({ days: z.coerce.number().int().min(1)
   res.json({ days, summary: summary.rows[0], daily: daily.rows, top_products: top.rows, by_status: byStatus.rows, by_category: byCategory.rows, by_payment: byPayment.rows });
 });
 
+// ---------- Eksport (CSV) ----------
+/** CSV katagi: qo'shtirnoq/vergul ekranlanadi; Excel formula-injeksiyasining oldi olinadi (=, +, -, @) */
+export function csvCell(v) {
+  let s = v == null ? '' : String(v);
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return /[",\n\r;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+export const toCsv = (header, rows) => '\uFEFF' + [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n');
+function sendCsv(res, name, csv) {
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${name}"`);
+  res.send(csv);
+}
+const daysSchema = z.object({ days: z.coerce.number().int().min(1).max(3650).default(30) });
+
+r.get('/admin/export/orders.csv', validate(daysSchema, 'query'), async (req, res) => {
+  const { rows } = await query(
+    `SELECT o.id, to_char(o.created_at, 'YYYY-MM-DD HH24:MI') AS sana, u.name AS mijoz, o.phone, o.address,
+            (SELECT string_agg(oi.name || ' x' || oi.quantity, '; ' ORDER BY oi.id) FROM order_items oi WHERE oi.order_id=o.id) AS tarkib,
+            o.subtotal, o.delivery_fee, o.total, o.payment_method, o.payment_status, o.status, cu.name AS kuryer
+     FROM orders o JOIN users u ON u.id=o.user_id LEFT JOIN users cu ON cu.id=o.courier_id
+     WHERE o.created_at >= NOW() - ($1 || ' days')::interval ORDER BY o.id DESC`, [req.validQuery.days]);
+  sendCsv(res, `buyurtmalar-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(
+    ['ID', 'Sana', 'Mijoz', 'Telefon', 'Manzil', 'Tarkib', 'Mahsulotlar', 'Yetkazish', 'Jami', "To'lov usuli", "To'lov holati", 'Holat', 'Kuryer'],
+    rows.map((o) => [o.id, o.sana, o.mijoz, o.phone, o.address, o.tarkib, o.subtotal, o.delivery_fee, o.total, o.payment_method, o.payment_status, o.status, o.kuryer || ''])));
+});
+
+r.get('/admin/export/products.csv', async (_req, res) => {
+  const { rows } = await query(
+    `SELECT p.id, p.name, c.name AS cat, p.price, p.discount, ROUND(p.price * (100 - p.discount) / 100.0)::int AS final, p.available, p.sold_count
+     FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE NOT p.is_deleted ORDER BY p.id`);
+  sendCsv(res, 'mahsulotlar.csv', toCsv(['ID', 'Nomi', 'Kategoriya', 'Narx', 'Chegirma %', 'Yakuniy narx', 'Mavjud', 'Sotilgan'],
+    rows.map((p) => [p.id, p.name, p.cat || '', p.price, p.discount, p.final, p.available ? 'ha' : "yo'q", p.sold_count])));
+});
+
+r.get('/admin/export/report.csv', validate(daysSchema, 'query'), async (req, res) => {
+  const { rows } = await query(
+    `SELECT to_char(d, 'YYYY-MM-DD') AS day, COUNT(o.id)::int AS orders,
+            COALESCE(SUM(o.total) FILTER (WHERE o.status<>'cancelled'),0)::int AS revenue,
+            COALESCE(SUM(o.total) FILTER (WHERE o.payment_status='paid'),0)::int AS paid
+     FROM generate_series(date_trunc('day', NOW()) - ($1 || ' days')::interval + interval '1 day', date_trunc('day', NOW()), interval '1 day') d
+     LEFT JOIN orders o ON date_trunc('day', o.created_at)=d GROUP BY d ORDER BY d`, [req.validQuery.days]);
+  sendCsv(res, `hisobot-${req.validQuery.days}-kun.csv`, toCsv(['Sana', 'Buyurtmalar', 'Daromad', "To'langan"], rows.map((x) => [x.day, x.orders, x.revenue, x.paid])));
+});
+
 export default r;

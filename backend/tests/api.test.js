@@ -187,3 +187,30 @@ test('mijoz faqat qabul qilingan buyurtmani bekor qila oladi', async () => {
   assert.equal(c.body.status, 'cancelled');
   assert.equal((await request(app).post(`/api/orders/${o.body.id}/cancel`).set(auth(userT))).status, 400);
 });
+
+test('namunaviy ma\'lumotlar: kamida 5 ta buyurtma, imzolari to\'g\'ri', async () => {
+  const list = await request(app).get('/api/admin/orders').set(auth(adminT));
+  const samples = list.body.filter((o) => o.id <= 8);
+  assert.equal(samples.length, 8);
+  assert.deepEqual([...new Set(samples.map((o) => o.status))].sort(), ['accepted', 'cancelled', 'delivered', 'on_the_way', 'preparing']);
+  const one = await request(app).get('/api/admin/orders/1').set(auth(adminT));
+  assert.equal(one.body.signature_valid, true);
+  assert.equal(one.body.total, 112000); // 2×32 000 + 2×15 000 + 2×9 000, 100 000 dan yuqori — yetkazish bepul
+  assert.equal(one.body.delivery_fee, 0);
+});
+
+test('CSV eksport: faqat admin, to\'g\'ri sarlavha va ma\'lumot', async () => {
+  assert.equal((await request(app).get('/api/admin/export/orders.csv').set(auth(userT))).status, 403);
+  const r = await request(app).get('/api/admin/export/orders.csv?days=30').set(auth(adminT));
+  assert.equal(r.status, 200);
+  assert.match(r.headers['content-type'], /text\/csv/);
+  assert.match(r.headers['content-disposition'], /attachment; filename="buyurtmalar-/);
+  const lines = r.text.replace(/^﻿/, '').split('\r\n');
+  assert.equal(lines[0], "ID,Sana,Mijoz,Telefon,Manzil,Tarkib,Mahsulotlar,Yetkazish,Jami,To'lov usuli,To'lov holati,Holat,Kuryer");
+  assert.ok(lines.length >= 9);
+  const p = await request(app).get('/api/admin/export/products.csv').set(auth(adminT));
+  assert.ok(p.text.includes('Klassik burger'));
+  const rep = await request(app).get('/api/admin/export/report.csv?days=7').set(auth(adminT));
+  assert.equal(rep.text.replace(/^﻿/, '').trim().split('\r\n').length, 8);
+  assert.equal((await request(app).get('/api/admin/export/report.csv?days=abc').set(auth(adminT))).status, 400);
+});

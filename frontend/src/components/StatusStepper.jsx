@@ -1,10 +1,11 @@
 import { STATUS } from '../lib/api';
+import { t } from '../lib/i18n';
 
 const STEPS = ['accepted', 'preparing', 'on_the_way', 'delivered'];
 
 export default function StatusStepper({ status }) {
   if (status === 'cancelled') {
-    return <div className="rounded-xl bg-gray-100 p-4 text-center font-semibold text-gray-600">✖️ Buyurtma bekor qilingan</div>;
+    return <div className="rounded-xl bg-gray-100 p-4 text-center font-semibold text-gray-600">{t("✖️ Buyurtma bekor qilingan")}</div>;
   }
   const idx = STEPS.indexOf(status);
   return (

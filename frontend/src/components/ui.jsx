@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { t } from '../lib/i18n';
 import { Link } from 'react-router-dom';
 
 export function Spinner({ className = '' }) {
@@ -24,9 +25,9 @@ export function QtyControl({ value, onChange, size = 'md' }) {
   const s = size === 'sm' ? 'h-8 w-8 text-base' : 'h-10 w-10 text-lg';
   return (
     <div className="inline-flex items-center rounded-xl bg-gray-100 p-1">
-      <button type="button" aria-label="Kamaytirish" className={`${s} rounded-lg font-bold text-gray-700 hover:bg-white`} onClick={() => onChange(value - 1)}>−</button>
+      <button type="button" aria-label={t("Kamaytirish")} className={`${s} rounded-lg font-bold text-gray-700 hover:bg-white`} onClick={() => onChange(value - 1)}>−</button>
       <span className="min-w-[2rem] text-center font-semibold tabular-nums">{value}</span>
-      <button type="button" aria-label="Ko'paytirish" className={`${s} rounded-lg font-bold text-gray-700 hover:bg-white`} onClick={() => onChange(value + 1)} disabled={value >= 99}>+</button>
+      <button type="button" aria-label={t("Ko'paytirish")} className={`${s} rounded-lg font-bold text-gray-700 hover:bg-white`} onClick={() => onChange(value + 1)} disabled={value >= 99}>+</button>
     </div>
   );
 }
@@ -67,7 +68,7 @@ export function Modal({ open, onClose, title, children, wide }) {
       <div className={`max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl sm:rounded-2xl ${wide ? 'sm:max-w-2xl' : 'sm:max-w-lg'}`} onMouseDown={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-lg font-bold">{title}</h3>
-          <button className="btn-ghost h-9 w-9 !p-0" onClick={onClose} aria-label="Yopish">✕</button>
+          <button className="btn-ghost h-9 w-9 !p-0" onClick={onClose} aria-label={t("Yopish")}>✕</button>
         </div>
         {children}
       </div>

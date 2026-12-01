@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { t } from '../lib/i18n';
 import { fmt } from '../lib/api';
 import { useCart } from '../context/CartContext';
 import { QtyControl } from './ui';
@@ -12,8 +13,8 @@ export default function ProductCard({ p }) {
         <img src={p.image} alt={p.name} loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
         <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/30 to-transparent opacity-0 transition group-hover:opacity-100" />
         {p.discount > 0 && <span className="absolute left-3 top-3 rounded-lg bg-accent-500 px-2 py-1 text-xs font-bold text-white shadow">−{p.discount}%</span>}
-        {p.sold_count >= 100 && <span className="absolute right-3 top-3 rounded-lg bg-white/90 px-2 py-1 text-xs font-bold text-gray-800 shadow backdrop-blur">🔥 Xit</span>}
-        {!p.available && <span className="absolute inset-0 flex items-center justify-center bg-white/70 font-semibold text-gray-700">Mavjud emas</span>}
+        {p.sold_count >= 100 && <span className="absolute right-3 top-3 rounded-lg bg-white/90 px-2 py-1 text-xs font-bold text-gray-800 shadow backdrop-blur">{t("🔥 Xit")}</span>}
+        {!p.available && <span className="absolute inset-0 flex items-center justify-center bg-white/70 font-semibold text-gray-700">{t("Mavjud emas")}</span>}
       </Link>
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         <Link to={`/product/${p.id}`} className="line-clamp-2 font-semibold leading-snug hover:text-brand-600">{p.name}</Link>
@@ -26,7 +27,7 @@ export default function ProductCard({ p }) {
           {qty > 0 ? (
             <div className="flex justify-center"><QtyControl value={qty} onChange={(v) => setQty(p.id, v)} size="sm" /></div>
           ) : (
-            <button className="btn-primary w-full !py-2" disabled={!p.available} onClick={() => add(p)}><span className="text-lg leading-none">+</span> Savatga</button>
+            <button className="btn-primary w-full !py-2" disabled={!p.available} onClick={() => add(p)}><span className="text-lg leading-none">+</span> {t("Savatga")}</button>
           )}
         </div>
       </div>

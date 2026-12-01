@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from '../lib/i18n';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Field, fieldErrors } from '../components/ui';
@@ -38,19 +39,19 @@ export function Login() {
     finally { setBusy(false); }
   }
   return (
-    <Shell title="Xush kelibsiz!" subtitle="Hisobingizga kiring">
+    <Shell title={t("Xush kelibsiz!")} subtitle={t("Hisobingizga kiring")}>
       <form onSubmit={submit} className="space-y-4">
-        <Field label="Telefon yoki email"><input className="input" required autoComplete="username" placeholder="+998 90 123 45 67 yoki email" value={f.login} onChange={(e) => setF({ ...f, login: e.target.value })} /></Field>
-        <Field label="Parol"><input className="input" required type="password" autoComplete="current-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></Field>
+        <Field label={t("Telefon yoki email")}><input className="input" required autoComplete="username" placeholder={t("+998 90 123 45 67 yoki email")} value={f.login} onChange={(e) => setF({ ...f, login: e.target.value })} /></Field>
+        <Field label={t("Parol")}><input className="input" required type="password" autoComplete="current-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></Field>
         {err && <div className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{err}</div>}
-        <button className="btn-primary w-full !py-3" disabled={busy}>{busy ? 'Kirilmoqda...' : 'Kirish'}</button>
+        <button className="btn-primary w-full !py-3" disabled={busy}>{busy ? t("Kirilmoqda...") : t("Kirish")}</button>
       </form>
-      <p className="mt-5 text-center text-sm text-gray-600">Hisobingiz yo'qmi? <Link to={`/register${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-semibold text-brand-600">Ro'yxatdan o'ting</Link></p>
+      <p className="mt-5 text-center text-sm text-gray-600">{t("Hisobingiz yo'qmi?")} <Link to={`/register${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-semibold text-brand-600">{t("Ro'yxatdan o'ting")}</Link></p>
       <details className="mt-5 rounded-xl bg-gray-50 p-3 text-xs text-gray-500">
-        <summary className="cursor-pointer font-medium">Demo hisoblar</summary>
+        <summary className="cursor-pointer font-medium">{t("Demo hisoblar")}</summary>
         <div className="mt-2 space-y-1">
           {[['admin@dokon.uz', 'Admin12345', 'Admin'], ['courier@dokon.uz', 'Courier12345', 'Kuryer'], ['user@dokon.uz', 'User12345', 'Mijoz']].map(([l, p, r]) => (
-            <button key={l} type="button" className="block w-full rounded-lg px-2 py-1 text-left hover:bg-white" onClick={() => setF({ login: l, password: p })}>{r}: {l} / {p}</button>
+            <button key={l} type="button" className="block w-full rounded-lg px-2 py-1 text-left hover:bg-white" onClick={() => setF({ login: l, password: p })}>{t(r)}: {l} / {p}</button>
           ))}
         </div>
       </details>
@@ -72,7 +73,7 @@ export function Register() {
 
   async function submit(e) {
     e.preventDefault();
-    if (f.password !== f.password2) { setErrors({ password2: 'Parollar mos emas' }); return; }
+    if (f.password !== f.password2) { setErrors({ password2: t("Parollar mos emas") }); return; }
     setBusy(true); setErr(''); setErrors({});
     try {
       const { password2, ...data } = f; // eslint-disable-line no-unused-vars
@@ -84,17 +85,17 @@ export function Register() {
     finally { setBusy(false); }
   }
   return (
-    <Shell title="Ro'yxatdan o'tish" subtitle="Bir daqiqada hisob yarating">
+    <Shell title={t("Ro'yxatdan o'tish")} subtitle={t("Bir daqiqada hisob yarating")}>
       <form onSubmit={submit} className="space-y-4">
-        <Field label="Ismingiz" error={errors.name}><input className="input" required minLength={2} autoComplete="name" value={f.name} onChange={set('name')} /></Field>
-        <Field label="Telefon" error={errors.phone}><input className="input" type="tel" autoComplete="tel" placeholder="+998 90 123 45 67" value={f.phone} onChange={set('phone')} /></Field>
-        <Field label="Email (ixtiyoriy)" error={errors.email}><input className="input" type="email" autoComplete="email" value={f.email} onChange={set('email')} /></Field>
-        <Field label="Parol" error={errors.password}><input className="input" required type="password" minLength={8} autoComplete="new-password" placeholder="Kamida 8 belgi, harf va raqam" value={f.password} onChange={set('password')} /></Field>
-        <Field label="Parolni takrorlang" error={errors.password2}><input className="input" required type="password" autoComplete="new-password" value={f.password2} onChange={set('password2')} /></Field>
+        <Field label={t("Ismingiz")} error={errors.name}><input className="input" required minLength={2} autoComplete="name" value={f.name} onChange={set('name')} /></Field>
+        <Field label={t("Telefon")} error={errors.phone}><input className="input" type="tel" autoComplete="tel" placeholder="+998 90 123 45 67" value={f.phone} onChange={set('phone')} /></Field>
+        <Field label={t("Email (ixtiyoriy)")} error={errors.email}><input className="input" type="email" autoComplete="email" value={f.email} onChange={set('email')} /></Field>
+        <Field label={t("Parol")} error={errors.password}><input className="input" required type="password" minLength={8} autoComplete="new-password" placeholder={t("Kamida 8 belgi, harf va raqam")} value={f.password} onChange={set('password')} /></Field>
+        <Field label={t("Parolni takrorlang")} error={errors.password2}><input className="input" required type="password" autoComplete="new-password" value={f.password2} onChange={set('password2')} /></Field>
         {err && !Object.keys(errors).length && <div className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{err}</div>}
-        <button className="btn-primary w-full !py-3" disabled={busy}>{busy ? 'Yuborilmoqda...' : "Ro'yxatdan o'tish"}</button>
+        <button className="btn-primary w-full !py-3" disabled={busy}>{busy ? t("Yuborilmoqda...") : t("Ro'yxatdan o'tish")}</button>
       </form>
-      <p className="mt-5 text-center text-sm text-gray-600">Hisobingiz bormi? <Link to="/login" className="font-semibold text-brand-600">Kirish</Link></p>
+      <p className="mt-5 text-center text-sm text-gray-600">{t("Hisobingiz bormi?")} <Link to="/login" className="font-semibold text-brand-600">{t("Kirish")}</Link></p>
     </Shell>
   );
 }

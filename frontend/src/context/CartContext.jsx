@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { api } from '../lib/api';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
+import { t } from '../lib/i18n';
 
 const CartCtx = createContext(null);
 const KEY = 'guest_cart_v1';
@@ -61,7 +62,7 @@ export function CartProvider({ children }) {
         writeGuest(items);
         setCart(guestTotals(items));
       }
-      toast(`«${product.name}» savatga qo'shildi`);
+      toast(t("«{name}» savatga qo'shildi", { name: product.name }));
     } catch (e) {
       toast(e.message, 'error');
     } finally {

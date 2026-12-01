@@ -5,18 +5,21 @@ import App from './App';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { ToastProvider } from './context/ToastContext';
+import { PrefsProvider, LangKeyed } from './lib/i18n';
 import './index.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
+    <PrefsProvider>
     <BrowserRouter>
       <ToastProvider>
         <AuthProvider>
           <CartProvider>
-            <App />
+            <LangKeyed><App /></LangKeyed>
           </CartProvider>
         </AuthProvider>
       </ToastProvider>
     </BrowserRouter>
+    </PrefsProvider>
   </React.StrictMode>,
 );
