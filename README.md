@@ -25,7 +25,7 @@ Bajardi: Asqarov Azizbek, Raximjonov Kamoliddin, Odiljon Nuriddinov.
 |---|---|---|
 | Ishlaydigan dastur (manba kodi bilan) | ✅ | shu repozitoriy; o'rnatishsiz demo: `demo/index.html` (do'kon) va `demo/admin.html` (admin panel) |
 | Texnik topshiriq (.docx, TNR 14, 1.5 interval) | ✅ | `docs/TT_Online_dokon.docx` |
-| Taqdimot (.pptx, 20–25 slayd) | ✅ | `docs/Online_dokon_himoya.pptx` (25 slayd) |
+| Taqdimot (.pptx, 20–25 slayd) | ✅ | `docs/Online_dokon_himoya.pptx` (25 slayd); himoya qo'llanmasi: `docs/Himoya_qollanma.docx` |
 | Mavzuga bog'liq, tushunarli interfeys | ✅ | onlayn oziq-ovqat do'koni |
 | Kiritilgan ma'lumotlarni tekshirish | ✅ | serverda `zod`, frontendda forma tekshiruvi; xato — tushunarli xabar |
 | Natijalar jadval / ro'yxat / grafikda | ✅ | admin hisobotlari (grafik), buyurtmalar jadvali, katalog |
