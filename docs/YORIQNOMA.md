@@ -2,7 +2,12 @@
 
 ## Tez boshlash (o'rnatishsiz)
 
-`demo/index.html` faylini ikki marta bosing — dastur brauzerda ochiladi (server shart emas). Ma'lumotlar shu brauzerda saqlanadi; pastdagi «demo ma'lumotlarni tiklash» havolasi boshlang'ich holatga qaytaradi.
+- `demo/index.html` — do'kon (mijoz, kuryer, admin). Ikki marta bosing — brauzerda ochiladi, server shart emas.
+- `demo/admin.html` — faqat admin panel: ochilishi bilan admin kirish sahifasi (login va parol to'ldirilgan).
+
+Ikkala fayl bitta papkada bo'lsa, ma'lumotlar umumiy (Chrome / Edge): do'konda berilgan buyurtma admin panelda darhol ko'rinadi. Sessiyalar alohida — admin panelga kirish do'kondagi hisobga ta'sir qilmaydi. Pastdagi «demo ma'lumotlarni tiklash» havolasi boshlang'ich holatga qaytaradi.
+
+`index.html` o'zgartirilsa, `admin.html` ni qayta yasang: `node demo/make-admin.mjs`.
 
 ## To'liq versiyani o'rnatish
 
